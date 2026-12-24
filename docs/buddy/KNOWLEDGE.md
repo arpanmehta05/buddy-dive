@@ -389,6 +389,18 @@ One owner at a time: **A in step 1, C in step 2.** C also applies B's hooks, fro
 
 The verifier runs `npm run check` on Node 24 and smoke as the non-root user, repeats the net-log check from 3.4, and confirms no name-based window check was missed.
 
+### Ownership in force (coordinator, replaces steps 1 and 2 above)
+
+**Now, in parallel**
+
+| Builder | Owns |
+| --- | --- |
+| **A** | `main.js`, `package.json`, `package-lock.json`, `i18n.js`, every HTML page (including `controls/review.html`), `bar.js`, `menu.js`, `settings.js`, `setup.js`, `setup-window.js`, `presence.js`, `login.js`, `trouble.js`, `updates.js`, `linux.js`, `controls/linux.js`, `commands.js`, `realtime.js`, `local-vision.js`, `gemini-wire.js`, `openrouter.js`, `headless/approve.js`, `headless/target.js`, `packaging/`, `scripts/`, `.github/`, `design/`, `README.md`, `PRODUCT.md`, `SECURITY.md`, `DESIGN.md`, and tests that assert the name or updates |
+| **B** | new `tracing.js` and its test; `chat-completions.js`, `chat-stream.js`, `openai.js` and their tests |
+| **C** | new `env-file.js`, `network-lock.js`, `.env.example` and tests; `.gitignore`; `controls/cost.js`, `controls/guard.js`, `controls/review.js`; `providers.js`, `ai.js`, `connections.js`, `vercel.js`, `proxy.js`, `codex.js`, `whisper.js`, `download.js`, `on-device.js`, `headless/cli.js`, and their tests |
+
+**After A reports done**, C also takes `main.js`, `i18n.js`, `setup.js`, `settings.js`, `setup-window.js`, `package.json`, `PRODUCT.md`, `SECURITY.md`, and applies B's hooks. Anyone who needs a change in someone else's file reports it instead of making it.
+
 ## 11. Decisions (coordinator)
 
 1. **Langfuse auth:** Basic `LANGFUSE_PUBLIC_KEY:LANGFUSE_SECRET_KEY`, as the brief asks. `LANGFUSE_PROJECT_ID` is optional; when set, it is sent as `langfuse-project-id`. `LANGFUSE_BASE_URL` (or `LANGFUSE_HOST`) picks the region, default `https://cloud.langfuse.com`.
