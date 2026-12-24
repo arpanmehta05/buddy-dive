@@ -362,6 +362,8 @@ function approve(
         globalKeys &&
         globalShortcut.register(shortcut, () => {
           if (pending !== panel || signal.aborted || !read) return;
+          // It may have been meant for the app in front, like a click.
+          if (performance.now() - ready < settle) return;
           onShortcut?.();
           finish(true, "allow");
         });

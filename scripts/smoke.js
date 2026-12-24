@@ -310,7 +310,6 @@ app
       "more",
       "commands",
       "instructions",
-      "updates",
     ]) {
       await open(page);
       await check(
@@ -597,7 +596,7 @@ app
       const entry = require("node:path").join(
         xdg,
         "autostart",
-        "opensky.desktop",
+        "buddy.desktop",
       );
       await run(row("Open at login") + ".click()");
       await check("prefs.startAtLogin === true");
@@ -877,88 +876,43 @@ app
       check(
         `$("sheet").dataset.kind === "notice" && $("sheet").innerText.includes(${JSON.stringify(text)})`,
       );
-    // Opensky says that it updates itself before it asks GitHub anything. The
-    // message never covers Settings or what someone is typing.
+    // Buddy never updates itself, and an old choice to do so changes nothing.
+    // What it does have to say never covers Settings or what someone is typing.
     {
       const shown = `!$("sheet").hidden && $("sheet").dataset.kind === "offer"`;
-      const { Updates } = require("../app/updates");
-      const { shouldTell, schedule } = Updates.prototype;
       const reopen = async () => {
         app.emit("second-instance", {}, [], "", {});
         await wait(300);
       };
-      let updates;
       await run('closeSheet();show("idle")');
       await reopen();
-      assert(!(await run(shown)), "Only an installed app updates itself");
-      // Pretend to be an installed app that starts after setup. The real
-      // schedule still sees an app that isn't installed and stays off.
-      Updates.prototype.shouldTell = (choice) => typeof choice !== "boolean";
-      Updates.prototype.schedule = function (choice) {
-        updates = this;
-        return schedule.call(this, choice);
-      };
-      assert.equal(saved().automaticUpdates, undefined);
-      await run('closeSheet();show("idle");openSettings()');
-      await reopen();
+      assert(!(await run(shown)), "There was nothing to say");
+      await assert.rejects(run('sky.invoke("set", "automaticUpdates", true)'));
+      assert.equal((await prefs()).automaticUpdates, undefined);
+      assert.equal(await run('sky.invoke("checkUpdates")'), undefined);
+      const offer = (title) =>
+        bar.webContents.send("ui", "offer", {
+          title,
+          text: "Sample",
+          right: { label: "OK", act: "dismiss" },
+        });
+      await run('openSettings("more")');
+      await check(
+        `$("settings").innerText.includes("Buddy ${app.getVersion()}")`,
+      );
+      offer("One");
+      await wait(300);
       assert(!(await run(shown)), "The message covered Settings");
       await run('closeSettings();input.value="half a request"');
-      await reopen();
+      offer("Two");
+      await wait(300);
       assert(!(await run(shown)), "The message covered typing");
-      assert.equal(saved().automaticUpdates, undefined);
       await run('input.value="";refresh()');
-      await reopen();
-      await check(shown);
-      assert.match(await run('$("sheet").innerText'), /GitHub/);
-      await check("prefs.automaticUpdates === true");
-      assert.equal(saved().automaticUpdates, true);
-      await run('$("sheet").querySelector(".pri").click()');
-      await reopen();
-      assert(!(await run(shown)), "The message came back");
-      // A message that shows up late can't undo a choice made since.
-      await run('set("automaticUpdates", false)');
-      await run('sky.send("next", "daily:on")');
-      await wait(100);
-      assert.equal(saved().automaticUpdates, false);
-      // A waiting update shows in an idle bar. Only Restart installs it.
-      const pressed = [];
-      updates.restart = () => pressed.push("restart");
-      updates.ready = { version: "99.0.0" };
-      updates.propose(updates.ready);
-      await check(shown);
-      assert.match(await run('$("sheet").innerText'), /99\.0\.0/);
-      await run('$("sheet").querySelector(".sec").click()');
-      await wait(100);
-      assert.equal(updates.offer, null);
-      assert.deepEqual(pressed, []);
-      updates.propose(updates.ready);
+      offer("Three");
       await check(shown);
       await run('$("sheet").querySelector(".pri").click()');
-      await wait(100);
-      assert.deepEqual(pressed, ["restart"]);
-      updates.propose(updates.ready);
-      await check(shown);
-      updates.ready = null;
-      updates.propose(null);
       await check('$("sheet").hidden');
-      // Leaving a manual check through Settings has to settle the main
-      // process promise too. A second check can then finish normally.
-      updates.latest = async () => null;
-      const first = updates.check();
-      await notice("Opensky is up to date");
-      await run("openSettings()");
-      await until(() => !updates.checking, "closing the update notice");
-      await first;
-      await run("closeSettings()");
-      const second = updates.check();
-      await notice("Opensky is up to date");
-      await run('$("sheet").querySelector(".pri").click()');
-      await until(() => !updates.checking, "answering the update notice");
-      await second;
-      delete updates.latest;
-      delete updates.restart;
-      Object.assign(Updates.prototype, { shouldTell, schedule });
-      console.log("Updates are explained first and wait for Restart");
+      console.log("Nothing offers an update");
     }
     await require("./smoke-browser-commands")({
       send,
@@ -1752,7 +1706,7 @@ app
         await until(() => displayAnswers.length === 3, "a refusal");
         assert.equal(displayAnswers[2], null);
         await check(
-          'window.shareError === "Opensky couldn’t see the screen." && !opening',
+          'window.shareError === "Buddy couldn’t see the screen." && !opening',
         );
       } finally {
         screen.getAllDisplays = all;
@@ -1843,9 +1797,9 @@ app
     }
     // The bar and its settings follow the language of the computer.
     for (const [locale, ask, language] of [
-      ["ko-KR", "Opensky에 요청하세요…", "ko"],
-      ["zh-Hans", translate("zh-Hans", "Ask Opensky…"), "zh-Hans"],
-      ["zh-Hant", translate("zh-Hant", "Ask Opensky…"), "zh-Hant"],
+      ["ko-KR", "Buddy에 요청하세요…", "ko"],
+      ["zh-Hans", translate("zh-Hans", "Ask Buddy…"), "zh-Hans"],
+      ["zh-Hant", translate("zh-Hant", "Ask Buddy…"), "zh-Hant"],
     ]) {
       await run(
         `setUiLanguage("${locale}"); prefs.locale = "${locale}"; applyPrefs(prefs)`,

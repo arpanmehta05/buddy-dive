@@ -26,7 +26,7 @@ test("provider settings survive isolation without exposing values to the UI", ()
   };
   const settings = takeProviderEnvironment(env);
   const config = { customBaseUrl: "https://gateway.example.com/team/v1" };
-  assert.equal(availableKey(config, settings), "gemini");
+  assert.equal(availableKey(config, settings), "google");
   assert.equal(modelSettings(config, settings).api, "custom-model");
   for (const id of [
     "api",

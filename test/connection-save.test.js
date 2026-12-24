@@ -47,7 +47,6 @@ function session(initial = {}, env = {}, disk = {}) {
         close() {}
       },
     },
-    "./updates": { Updates: class {} },
     "./controls/platform": { platformAccess: () => ({ close() {} }) },
     "./connections": {
       ...require("../app/connections"),

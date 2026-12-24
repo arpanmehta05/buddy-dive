@@ -1,6 +1,7 @@
 const { serviceName } = require("./ai");
 const { googleLocationError } = require("./trouble");
 const { wholeMessage } = require("./chat-stream");
+const { lock } = require("./network-lock");
 const {
   normalizeBaseUrl,
   chatCompletionsPath,
@@ -9,7 +10,9 @@ const {
 } = require("./gateway-url");
 
 // Prove that a key works before replacing the connection someone already has.
-// These reads cost nothing and carry no voice, screen or request.
+// These reads cost nothing and carry no voice, screen or request. Every service
+// has its own entry, so a key can never go to another one. “chat” is for those
+// whose model list doesn't prove a key, or isn't known to. A real request does.
 const checks = {
   openai: (model) => ["https://api.openai.com/v1/models/" + model],
   gemini: (model) => [
@@ -19,6 +22,16 @@ const checks = {
   openrouter: () => ["https://openrouter.ai/api/v1/key"],
   vercel: () => ["https://ai-gateway.vercel.sh/v1/credits"],
   deepseek: () => ["https://api.deepseek.com/models"],
+  trustedrouter: () => [
+    "https://api.trustedrouter.com/v1/chat/completions",
+    null,
+    "chat",
+  ],
+  nvidia: () => [
+    "https://integrate.api.nvidia.com/v1/chat/completions",
+    null,
+    "chat",
+  ],
 };
 checks.api = checks.openai;
 checks.google = checks.gemini;
@@ -60,13 +73,16 @@ async function googleRejection(body, signal) {
   }
 }
 async function checkKey(id, model, key, request = fetch) {
-  const service = serviceName(id);
+  if (!Object.hasOwn(checks, id)) throw Error("Unknown connection.");
+  const [url, header, chat] = checks[id](encodeURIComponent(model));
+  // The key has to work before this service becomes the chosen one.
+  return lock.during([url], () =>
+    tryKey({ url, header, chat, model, key, request }, serviceName(id)),
+  );
+}
+async function tryKey({ url, header, chat, model, key, request }, service) {
   const values = { service };
-  // TrustedRouter lists its models to anyone, so only a real request can tell.
-  const [url, header] = checks[id]?.(encodeURIComponent(model)) || [
-    "https://api.trustedrouter.com/v1/chat/completions",
-  ];
-  const init = checks[id]
+  const init = !chat
     ? {}
     : {
         method: "POST",
@@ -76,7 +92,8 @@ async function checkKey(id, model, key, request = fetch) {
           messages: [{ role: "user", content: "Hi" }],
         }),
       };
-  const signal = AbortSignal.timeout(10000);
+  // A free model can need a while to start.
+  const signal = AbortSignal.timeout(chat ? 30000 : 10000);
   const response = await request(url, {
     ...init,
     headers: {
@@ -216,6 +233,9 @@ function localServer(root) {
 // a typed name is tested by itself.
 async function inspectServer(address, key, request = fetch, name = "") {
   const root = normalizeBaseUrl(address);
+  return lock.during([root], () => inspect(root, key, request, name));
+}
+async function inspect(root, key, request, name) {
   const open = root.startsWith("http:") && !isLoopback(new URL(root).hostname);
   if (name) {
     if (typeof name !== "string" || !modelId.test(name.trim()))

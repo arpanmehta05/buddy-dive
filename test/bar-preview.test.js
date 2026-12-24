@@ -400,42 +400,6 @@ test("Tab leaves Stop and the keyboard alone during a voice request", async () =
   await ui("reset");
 });
 
-test("leaving an update notice settles just that check, once", async () => {
-  const { ui, sent, key, buttons, submit, get } = loadBar();
-  const notice = (id) =>
-    ui("end", {
-      kind: "notice",
-      notice: {
-        title: "New version",
-        text: "Download?",
-        updateRequest: id,
-        left: { label: "Later", act: "dismiss" },
-        right: { label: "Download", act: "update" },
-      },
-    });
-  await notice(1);
-  await ui("open", "main");
-  await ui("open", "main");
-  assert.deepEqual(sent.splice(0), [["next", "dismiss", 1]]);
-  await notice(2);
-  await notice(3);
-  buttons()[1].onclick();
-  assert.deepEqual(sent.splice(0), [
-    ["next", "dismiss", 2],
-    ["next", "update", 3],
-  ]);
-  await notice(4);
-  key({ key: "Escape", preventDefault() {} });
-  await notice(5);
-  get("prompt").value = "sample";
-  await submit();
-  assert.deepEqual(sent, [
-    ["next", "dismiss", 4],
-    ["next", "dismiss", 5],
-    ["command", "sample"],
-  ]);
-});
-
 test("spoken words show in the bar and never land in the typed draft", async () => {
   const { get, sent, ui, submit } = loadBar();
   await submit();
@@ -519,18 +483,6 @@ test("a reply is shown as text, with only bold, lists and web addresses formatte
   assert.equal(list.children[1].children[0].localName, "a");
   assert.equal(list.children[1].children[1], ".");
   assert.deepEqual([...last.children], ["http://example.com"]);
-});
-
-test("download progress doesn't cover a reply or come back after it is closed", async () => {
-  const { get, ui, text } = loadBar();
-  const update = (percent) =>
-    ui("update", { title: "Getting Opensky 0.10", text: "", percent });
-  await update(0);
-  await update(40);
-  assert.equal(get("sheet").querySelector(".prog i").style.width, "40%");
-  await ui("end", { kind: "reply", text: "Here it is" });
-  await update(80);
-  assert.equal(text("sheet"), "Here it is");
 });
 
 test("voice stops if a microphone opens but never delivers audio", async (t) => {
@@ -986,8 +938,8 @@ test("late playback cannot use or close a replacement screen", async () => {
 
 test("a Windows capture failure suggests a setting without retrying or showing driver details", async () => {
   const guidance =
-    "Opensky couldn’t see the screen. Check screen capture in Windows Settings.";
-  const generic = "Opensky couldn’t see the screen.";
+    "Buddy couldn’t see the screen. Check screen capture in Windows Settings.";
+  const generic = "Buddy couldn’t see the screen.";
   for (const [platform, name, message] of [
     ["win32", "NotReadableError", guidance],
     ["win32", "NotAllowedError", generic],
@@ -1028,7 +980,7 @@ test("failed opens and playback release their own tracks before a retry", async 
   assert.equal(failed.track.stops, 1);
   await ui("media", { id: 3, kind: "frame" });
   assert.deepEqual(sent, [
-    ["result", 1, null, "Opensky couldn’t see the screen."],
+    ["result", 1, null, "Buddy couldn’t see the screen."],
     ["result", 2, null, "Playback failed"],
     ["result", 3, "next"],
   ]);

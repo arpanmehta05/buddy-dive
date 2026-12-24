@@ -35,6 +35,13 @@ const services = [
     keyPage: "gemini",
     models: [
       {
+        connection: "google",
+        id: "gemini-4-hydrogen",
+        name: "Gemini 4 Hydrogen",
+        detail:
+          "Free to use. Google may use your screenshots and text to improve its products.",
+      },
+      {
         connection: "gemini",
         id: "gemini-4-live",
         name: "Gemini 4 Live",
@@ -53,6 +60,20 @@ const services = [
         id: "gemini-4-neon",
         name: "Gemini 4 Neon",
         detail: "Your voice stays on this computer.",
+      },
+    ],
+  },
+  {
+    name: "NVIDIA",
+    key: /^nvapi-/,
+    keyPage: "nvidia",
+    models: [
+      {
+        connection: "nvidia",
+        id: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        name: "Nemotron 3.5 Super VL",
+        detail:
+          "Free to try. NVIDIA may record your screenshots and text to improve its products.",
       },
     ],
   },

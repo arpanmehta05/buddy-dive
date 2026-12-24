@@ -40,7 +40,6 @@ function voiceSetup(platform = "win32") {
     "./presence": {},
     "./controls/review": { reviewing: () => false },
     "./permissions": { requestMicrophone: () => permission.promise },
-    "./updates": { Updates: class {} },
     "./controls/platform": {
       platformAccess: () => ({ close() {}, run: async () => null }),
     },

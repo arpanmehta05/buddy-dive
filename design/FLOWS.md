@@ -233,7 +233,6 @@ flowchart LR
   settings --> settings-shortcut --> settings-shortcut-record
   settings --> settings-more --> settings-commands
   settings-more --> settings-instructions
-  settings-more --> settings-updates
 ```
 
 Settings opens inside the bar, one page at a time. The × on every page closes it, and so does a click anywhere else. Changes apply at once, so there’s no Save, except for instructions.
@@ -249,10 +248,9 @@ Settings opens inside the bar, one page at a time. The × on every page closes i
 | Access | Check my computer runs local checks without sending input. Back returns to permissions. Closing before the test starts skips it. A failed check has help and Check again | `settings-access`, `settings-checks`, `settings-checks-off` |
 | One window only | In More, turn on the restriction. Focus the window, open the bar with the shortcut and type “use this window”. A missing or changed window blocks sharing and input. Turn off the switch to return to screen sharing | `settings-window` |
 | Shortcut | The keys. Press new ones to change them | `settings-shortcut`, `settings-shortcut-record`, `settings-shortcut-taken` |
-| More | Phrases, instructions, slower mouse, updates, setup. With multiple displays on Mac, Windows or X11, there’s a screen choice that starts on **The screen I’m using**. Picking a screen pins it until quit. Changing the setting ends the session. Linux also offers mouse sensitivity | `settings-more` |
+| More | Phrases, instructions, slower mouse, setup, the version. With multiple displays on Mac, Windows or X11, there’s a screen choice that starts on **The screen I’m using**. Picking a screen pins it until quit. Changing the setting ends the session. Linux also offers mouse sensitivity | `settings-more` |
 | What you can say | Commands that skip the AI | `settings-commands` |
 | Instructions | Text sent with every request | `settings-instructions` |
-| Updates | Version and last check | `settings-updates` |
 
 ## When something is off
 
@@ -271,14 +269,10 @@ Each of these says what happened, what still works and the next step. None of th
 
 After any of these, the original request is kept, so nobody has to say it again.
 
-## Updates
+## After an update
+
+This fork, called Buddy, never updates itself and never checks for new versions. Whoever builds it installs the next one by hand.
 
 | Step | Opensky | Screen |
 | --- | --- | --- |
 | They open the bar after updating, and the earlier version had saved **Every click and keystroke** | Says once that it now asks only when it matters. **Change** opens Ask before | `update-asks-less` |
-| They open the bar after setup, or after updating from an earlier version | Says that it gets new versions from GitHub once a day, before the first check. **Keep on** or **Turn off**. Not answered: it stays on | `update-daily` |
-| There’s a new version | Downloads it quietly. Shown only if they asked to check | `update-getting` |
-| It’s ready | Says so the next time the bar has nothing else to show. **Restart** or **Later**. Never restarts by itself | `update-ready` |
-| They choose Later, or say nothing | Installs it when Opensky quits. The menu says **Restart to update** | |
-| This copy can’t replace itself | Says there’s a new version. **View release** or **Later** | `update-manual` |
-| The daily check or download fails | Says nothing and tries again the next day, or the next time Opensky starts | |

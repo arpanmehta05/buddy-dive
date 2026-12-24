@@ -13,6 +13,7 @@ test("a key is recognized without sending it, and shared beginnings are asked ab
   assert.equal(recognize("AQ.synthetic").service, "Google");
   assert.equal(recognize("sk-or-v1-abc").service, "OpenRouter");
   assert.equal(recognize("vck_abc").service, "Vercel");
+  assert.equal(recognize("nvapi-abc").service, "NVIDIA");
   assert.equal(recognize("sk-tr-v1-abc").service, "TrustedRouter");
   assert.deepEqual(recognize("sk-0123456789").ask, ["OpenAI", "DeepSeek"]);
   assert.deepEqual(recognize("hello"), { unknown: false });
@@ -31,7 +32,7 @@ test("every suggested model belongs to a connection the app can open", () => {
     assert.equal(defaults[first.connection], first.id);
   }
   assert.equal(ai.livePair("openai").live.connection, "api");
-  assert.equal(ai.livePair("gemini").quiet.id, "gemini-4-neon");
+  assert.equal(ai.livePair("gemini").quiet.id, "gemini-4-hydrogen");
   assert.equal(ai.livePair("deepseek"), null);
 });
 
@@ -46,6 +47,7 @@ test("checking a key sends it to its own service and never repeats it in errors"
     vercel: "ai-gateway.vercel.sh",
     deepseek: "api.deepseek.com",
     trustedrouter: "api.trustedrouter.com",
+    nvidia: "integrate.api.nvidia.com",
   };
   for (const [id, host] of Object.entries(hosts)) {
     const answer = (status) => async (url, init) => {

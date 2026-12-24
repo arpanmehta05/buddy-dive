@@ -32,7 +32,6 @@ fs.writeFileSync(
     voice: true,
     autoListen: false,
     reviewMode: "never",
-    automaticUpdates: false,
   }),
 );
 

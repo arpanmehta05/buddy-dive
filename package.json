@@ -1,6 +1,6 @@
 {
-  "name": "opensky",
-  "productName": "Opensky",
+  "name": "buddy-dove",
+  "productName": "Buddy",
   "version": "0.9.13",
   "private": true,
   "description": "Control your desktop by voice or text",
@@ -10,7 +10,7 @@
     "start": "node scripts/start.js",
     "cli": "node bin/opensky-cli.js",
     "test": "node --test",
-    "pack": "npm run servers && electron-builder --dir --config.appId=app.opensky.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Opensky Dev\"",
+    "pack": "npm run servers && electron-builder --dir --config.appId=app.buddydove.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Buddy Dev\"",
     "dist": "npm run servers && electron-builder",
     "servers": "node scripts/whisper.js && node scripts/llama.js && node scripts/windows-helper.js",
     "servers:arm64": "node scripts/whisper.js --arm64 && node scripts/llama.js --arm64",
@@ -26,7 +26,7 @@
     "design": "node scripts/design.js",
     "design:screens": "node scripts/start.js scripts/design-screens.js",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
-    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Buddy-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gnome": "node scripts/start.js scripts/check-gnome.js",
     "test:gemini": "node scripts/check-gemini.js",
@@ -43,20 +43,14 @@
     "costs": "node scripts/costs.js"
   },
   "build": {
-    "appId": "app.opensky.desktop",
+    "appId": "app.buddydove.desktop",
     "files": [
       "app/**",
       "assets/**",
       "!node_modules/@tesseract.js-data/eng/4.0.0/**"
     ],
     "npmRebuild": false,
-    "publish": {
-      "provider": "generic",
-      "url": "https://github.com/saadkamal/opensky/releases/latest/download/",
-      "publisherName": [
-        "Monstar Lab Pte Ltd"
-      ]
-    },
+    "publish": null,
     "mac": {
       "extraResources": [
         {
@@ -88,7 +82,7 @@
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Opensky listens while voice control is active."
+        "NSMicrophoneUsageDescription": "Buddy listens while voice control is active."
       },
       "files": [
         "app/**",
@@ -160,7 +154,7 @@
         "tar.gz"
       ],
       "category": "Utility",
-      "executableName": "opensky",
+      "executableName": "buddy",
       "files": [
         "app/**",
         "assets/**",
@@ -173,7 +167,7 @@
         "assets/icon.png"
       ]
     },
-    "artifactName": "Opensky-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Buddy-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "LICENSE"
     ],
@@ -185,7 +179,7 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Opensky-${version}-win-${arch}-Setup.exe"
+      "artifactName": "Buddy-${version}-win-${arch}-Setup.exe"
     }
   },
   "devDependencies": {
@@ -198,7 +192,6 @@
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
-    "electron-updater": "6.8.11",
     "koffi": "^3.5.0",
     "tesseract-wasm": "0.11.0",
     "ws": "^8.23.2"

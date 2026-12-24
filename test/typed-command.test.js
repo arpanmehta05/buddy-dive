@@ -59,7 +59,6 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     },
     systemPreferences: { isTrustedAccessibilityClient: () => true },
   });
-  stub("../app/updates", { Updates: class {} });
   // The fixture uses one unscaled monitor unless it provides native geometry.
   driver.cursorPixels ??= cursor;
   driver.monitorPixels ??= (rect) => rect;

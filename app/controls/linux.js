@@ -40,11 +40,17 @@ def xproperty(win, name, kind):
     prop = win.get_property(x.intern_atom(name, only_if_exists=True), kind, 0, 1)
     return prop.value[0]
 
+def ours(name):
+    # Buddy itself, and an Opensky that runs beside it. Other apps can have
+    # "buddy" in their name, so that one has to match in full.
+    name = name.casefold()
+    return 'opensky' in name or re.fullmatch(r'buddy(?:-dove|[ -]dev)?', name) is not None
+
 def focused():
     wid = xproperty(root, '_NET_ACTIVE_WINDOW', Xatom.WINDOW)
     win = x.create_resource_object('window', wid)
     pid = xproperty(win, '_NET_WM_PID', Xatom.CARDINAL)
-    if pid <= 1 or pid == os.getppid() or any('opensky' in s.casefold() for s in win.get_wm_class() or ()):
+    if pid <= 1 or pid == os.getppid() or any(ours(s) for s in win.get_wm_class() or ()):
         return None
     focus = x.get_input_focus().focus
     for _ in range(8):
@@ -94,7 +100,7 @@ def active_window(pid):
                                   's', (app[0],), timeout=0.15)
         if owner != pid:
             continue
-        if 'opensky' in prop(app, 'Name').casefold():
+        if ours(str(prop(app, 'Name'))):
             return None
         for win in children(app):
             if win[0] == app[0] and state(win) & ACTIVE and call(win, 'GetRole') in WINDOWS:

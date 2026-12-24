@@ -23,17 +23,17 @@ jobs:
       - run: xvfb-run -a npm run smoke
       - name: Package AppImage and portable archive
         run: npm run dist:linux
-      - name: Check both files and the updater manifest
+      - name: Check both files, and that nothing can update them
         run: |
           version=$(node -p 'require("./package.json").version')
-          image="Opensky-$version-linux-x64.AppImage"
+          image="Buddy-$version-linux-x64.AppImage"
           "dist/$image" --appimage-extract > /dev/null
-          test -x squashfs-root/opensky
-          test -f squashfs-root/resources/app-update.yml
-          tar -tzf "dist/Opensky-$version-linux-x64.tar.gz" > "$RUNNER_TEMP/files"
+          test -x squashfs-root/buddy
+          test ! -e squashfs-root/resources/app-update.yml
+          tar -tzf "dist/Buddy-$version-linux-x64.tar.gz" > "$RUNNER_TEMP/files"
           grep '/resources/app.asar$' "$RUNNER_TEMP/files"
-          grep -F "url: $image" dist/latest-linux.yml
-          grep -F "sha512: $(openssl dgst -sha512 -binary "dist/$image" | openssl base64 -A)" dist/latest-linux.yml
+          if grep 'app-update.yml$' "$RUNNER_TEMP/files"; then exit 1; fi
+          test ! -e dist/latest-linux.yml
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: linux-x64
@@ -43,7 +43,6 @@ jobs:
           path: |
             dist/*.tar.gz
             dist/*.AppImage
-            dist/latest-linux.yml
   # The Windows app is packaged and signed elsewhere, but its speech and vision
   # servers can only be compiled on Windows.
   windows-servers:

@@ -110,7 +110,6 @@ const { OnDevice } = require("./on-device");
 const { Setup } = require("./setup-window");
 const { Presence } = require("./presence");
 const { normalizeBaseUrl } = require("./gateway-url");
-const { Updates } = require("./updates");
 const { permissions, requestMicrophone, OldAccess } = require("./permissions");
 const { compact, BarBounds, trim, watchDisplays } = require("./bar-bounds");
 const {
@@ -716,46 +715,8 @@ const permissionState = () =>
     driver.gnome,
   );
 const login = new Login({ app });
-const updates = new Updates({
-  tr,
-  app,
-  shell,
-  busy: () => busy || voice,
-  beforeRestart: () => stop(),
-  // The bar asks, so the answer is one of its two buttons.
-  ask: async ({ title, text, action }) => {
-    await show();
-    confirmUpdate?.(false);
-    return new Promise((resolve) => {
-      confirmUpdate = resolve;
-      end("notice", {
-        updateRequest: ++updateSequence,
-        title,
-        text,
-        ...(action && { left: { label: tr("Later"), act: "dismiss" } }),
-        right: action
-          ? { label: action, act: "update" }
-          : { label: tr("OK"), act: "dismiss" },
-      });
-    });
-  },
-  renamed: (file) => login.repair(file),
-  // An update is waiting, or was taken back.
-  offered: () => {
-    presence?.refresh();
-    if (bar?.isVisible()) updates.offer ? tellNews() : ui("offer");
-  },
-  progress: (text, percent) => {
-    updateProgress = text;
-    if (percent !== undefined)
-      ui("update", { title: text, text: tr("You can keep working."), percent });
-    refreshSettings();
-  },
-});
-let updateProgress = "";
-// What the bar mentions when it has nothing else to say, one at a time. That it
-// asks less since the update, that it keeps itself up to date, and then each
-// update that’s waiting.
+// What the bar mentions when it has nothing else to say: that it asks less
+// than it used to.
 let quietOpen = false;
 function tellNews() {
   if (waylandOnly || !config.onboarded || setup?.active) return;
@@ -763,7 +724,7 @@ function tellNews() {
   if (quietOpen) return void (quietOpen = false);
   if (config.asksLess === false)
     return ui("offer", {
-      title: tr("Opensky asks less now"),
+      title: tr("Buddy asks less now"),
       text: tr(
         "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.",
       ),
@@ -771,46 +732,6 @@ function tellNews() {
       left: { label: tr("Change"), act: "settings", page: "ask" },
       right: { label: tr("OK"), act: "dismiss" },
     });
-  if (updates.shouldTell(config.automaticUpdates))
-    return ui("offer", {
-      ...(updates.installs()
-        ? {
-            title: tr("Opensky keeps itself up to date"),
-            text: tr(
-              "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.",
-            ),
-          }
-        : {
-            title: tr("Opensky checks for updates"),
-            text: tr(
-              "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
-            ),
-          }),
-      seen: "daily:on",
-      left: { label: tr("Turn off"), act: "daily:off" },
-      right: { label: tr("Keep on"), act: "dismiss" },
-    });
-  const update = updates.offer;
-  if (!update) return;
-  const { version } = update;
-  ui("offer", {
-    ...(updates.ready
-      ? {
-          title: tr("Opensky {version} is ready", { version }),
-          text: tr("It restarts in a few seconds and keeps your settings."),
-          right: { label: tr("Restart"), act: "update:restart" },
-        }
-      : {
-          title: tr("Opensky {version} is available", { version }),
-          text: tr("This copy can’t update itself. Download the new one."),
-          right: { label: tr("View release"), act: "update:page" },
-        }),
-    close: "update:later",
-    left: { label: tr("Later"), act: "update:later" },
-  });
-}
-async function checkForUpdates() {
-  await updates.check();
 }
 function write(next) {
   // A full disk must not truncate the previous shortcut, approvals or keys.
@@ -846,7 +767,6 @@ function change(name, value) {
     throw Error("Turn on Voice first.");
   write(next);
   if (name === "oneWindow" || name === "shareControls") request = undefined;
-  if (name === "automaticUpdates") updates.schedule(value);
   if (name === "show") applyPresence();
   // These shape a session, so the next request starts a new one.
   if (
@@ -879,9 +799,6 @@ function settings() {
   return {
     version: app.getVersion(),
     packaged: app.isPackaged,
-    automaticUpdates: config.automaticUpdates !== false,
-    updatesItself: updates.installs(),
-    updateProgress,
     provider: connection,
     configured: configured(),
     model: modelSettings(config, providerEnv)[connection] || chosen,
@@ -963,7 +880,6 @@ setupHandler("set", (event, name, value) => {
   return change(name, value);
 });
 handle("account", (login) => account(login === true));
-handle("checkUpdates", checkForUpdates);
 handle("startAtLogin", (enabled) => {
   if (typeof enabled !== "boolean") throw Error("Choose on or off.");
   login.set(enabled);
@@ -973,7 +889,7 @@ handle("startAtLogin", (enabled) => {
 handle("openLink", (address) => {
   const url = URL.parse(address);
   if (url?.protocol !== "https:" || url.username || url.password)
-    throw Error("Opensky only opens secure web addresses.");
+    throw Error("Buddy only opens secure web addresses.");
   return shell.openExternal(url.href);
 });
 handle("openSetup", (step) => setup.open(step));
@@ -1035,7 +951,7 @@ handle("connector", async () => {
         {
           space: "There isn’t enough free space for the ChatGPT connector.",
           changed:
-            "The ChatGPT connector didn’t arrive intact, so Opensky threw it away. Try again.",
+            "The ChatGPT connector didn’t arrive intact, so Buddy threw it away. Try again.",
         }[error.kind] ||
           "The ChatGPT connector couldn’t be downloaded. Check your internet connection.",
       );
@@ -1147,7 +1063,7 @@ handle("connect", async (choice) => {
   // “Never ask” was a choice for the AI they had. Say that it ended.
   if (next.reviewMode !== before)
     end("notice", {
-      title: tr("Opensky asks again"),
+      title: tr("Buddy asks again"),
       text: tr(
         "You switched AI, so it checks with you before anything that matters.",
       ),
@@ -1238,7 +1154,7 @@ handle("permissions", async (action) => {
     const { signal } = guard;
     try {
       if (!(await testFrame(signal)))
-        throw Error("Opensky couldn’t see the screen.");
+        throw Error("Buddy couldn’t see the screen.");
       signal.throwIfAborted();
     } finally {
       checkingComputer = false;
@@ -1379,8 +1295,6 @@ function presenceState() {
     keys: labels(shortcut),
     busy: busy || reviewing(),
     listening: waylandOnly || config.voice === false ? undefined : voice,
-    updates: !waylandOnly,
-    updateReady: !!updates.ready,
     settings: !waylandOnly,
     text: tr("Ready"),
   };
@@ -1408,7 +1322,6 @@ function applyPresence() {
 function choose(id) {
   if (id === "stop") return stop();
   if (id === "quit") return app.quit();
-  if (id === "updates") return checkForUpdates();
   if (id === "setup") return open();
   if (id === "access") return setup.open("access");
   if (id === "mic") return openMicrophone();
@@ -1905,7 +1818,7 @@ function stop(message = "") {
   voice = busy = holding = false;
   visibility?.cancelFocus?.();
   visibility?.restore(false);
-  presence?.setToolTip("Opensky");
+  presence?.setToolTip("Buddy");
   globalShortcut.unregister("Escape");
   ui("reset");
   if (blocked) {
@@ -1915,8 +1828,8 @@ function stop(message = "") {
 }
 function listeningTip() {
   return liveModels[provider()] || provider() === "minicpm"
-    ? tr("Opensky · Sharing screen and microphone")
-    : tr("Opensky · Listening");
+    ? tr("Buddy · Sharing screen and microphone")
+    : tr("Buddy · Listening");
 }
 // Ran without the AI.
 const ranHere = (request) =>
@@ -1956,7 +1869,7 @@ function finish(message, kind = "done") {
   guard.reset(numbers.active, { keepWarm: true });
   restPointer();
   visibility?.restore();
-  presence?.setToolTip(voice ? listeningTip() : "Opensky");
+  presence?.setToolTip(voice ? listeningTip() : "Buddy");
   disarm();
   voiceHandoff = undefined;
   placed = undefined;
@@ -2833,7 +2746,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       if (token !== epoch) return;
       const file = path.join(
         app.getPath("videos"),
-        "Opensky-" + Date.now() + ".webm",
+        "Buddy-" + Date.now() + ".webm",
       );
       await fs.promises.writeFile(file, Buffer.from(data));
       result = localOnly
@@ -3122,7 +3035,7 @@ function connect() {
   // bar stays, with Stop in reach.
   function prepare() {
     if (!reviewing() && visibility.park()) {
-      presence?.setToolTip(voice ? listeningTip() : tr("Opensky · Working"));
+      presence?.setToolTip(voice ? listeningTip() : tr("Buddy · Working"));
       // A button's name shows below it, in a window of its own. Hyprland fades
       // that out for 0.15 seconds after the bar is gone.
       const named =
@@ -3455,7 +3368,7 @@ async function startListening(requested, automatic) {
   }
   if (!hearsDirectly() && !whisperLanguage(config.language))
     throw Error(
-      "Opensky can’t turn this language into text on this computer yet. Type instead, or choose another language.",
+      "Buddy can’t turn this language into text on this computer yet. Type instead, or choose another language.",
     );
   if (mac)
     await requestMicrophone(systemPreferences, null).catch((error) => {
@@ -3587,7 +3500,7 @@ async function waylandCommand(event, input) {
       else mark(step);
     } else {
       if (previous?.error) throw previous.error;
-      if (!previous) throw Error("Focus a window before opening Opensky.");
+      if (!previous) throw Error("Focus a window before opening Buddy.");
       await wayland.send(step, previous, guard.signal, () => {
         if (!bar.isFocused() || !previous)
           throw Error("Paused · The target changed. Ask again.");
@@ -3747,7 +3660,7 @@ async function saveLesson(input, current) {
           )
         : error.code
           ? tr(
-              "Couldn’t save the workflow. Check that Opensky can write to its data folder.",
+              "Couldn’t save the workflow. Check that Buddy can write to its data folder.",
             )
           : tr(
               "Check the name and steps. Use {{text}} for typing. Escape discards the draft.",
@@ -3866,29 +3779,11 @@ ipcMain.on("command", (event, input, editor) => {
   return run(input, request.number);
 });
 // Buttons in the bar only name a step. They never carry a request or approve.
-let confirmUpdate;
-let updateSequence = 0;
-ipcMain.on("next", (event, act, updateRequest) => {
+ipcMain.on("next", (event, act) => {
   if (event.sender !== bar?.webContents || typeof act !== "string") return;
-  if (act === "update" || act === "dismiss") {
-    if (updateRequest !== updateSequence) return;
-    const answer = confirmUpdate;
-    confirmUpdate = null;
-    return answer?.(act === "update");
-  }
+  if (act === "dismiss") return;
   if (waylandOnly) return;
   if (act === "asks:seen") return write({ ...config, asksLess: true });
-  if (act === "daily:on") {
-    // The message is on screen, so checks can start. Seeing an old one must
-    // not undo a choice made in Settings since.
-    if (typeof config.automaticUpdates !== "boolean")
-      change("automaticUpdates", true);
-    return;
-  }
-  if (act === "daily:off") return void change("automaticUpdates", false);
-  if (act === "update:later") return updates.later();
-  if (act === "update:page") return updates.page();
-  if (act === "update:restart") return updates.restart();
   if (act === "practice" || act === "practice:last") {
     if (
       event.senderFrame === bar.webContents.mainFrame &&
@@ -4095,7 +3990,6 @@ function cleanup() {
   clearTimeout(idleTimer);
   clearTimeout(escapeTimer);
   clearTimeout(clearMarks);
-  updates.close();
   driver.close?.();
   closeLabelWorker();
   live?.close();
@@ -4257,7 +4151,6 @@ else
       });
     presence = new Presence({ state: presenceState, choose, open: show, tr });
     applyPresence();
-    if (!waylandOnly) updates.schedule(config.automaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a
     // login start; a later Dock click still opens the bar.
     app.on("activate", (_, visible) => {

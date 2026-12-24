@@ -19,11 +19,13 @@ const { Visibility } = require("../app/visibility");
 const { OpenRouter } = require("../app/openrouter");
 test("Gemini 4 defaults respect explicit model choices and provider credentials", () => {
   const env = { GEMINI_API_KEY: "google", AI_GATEWAY_API_KEY: "gateway" };
-  assert.equal(availableKey({}, env), "gemini");
+  // The live model would send your voice, so only a person can choose it.
+  assert.equal(availableKey({}, env), "google");
   assert.equal(availableKey({}, { AI_GATEWAY_API_KEY: "only" }), "vercel");
   assert.equal(availableKey({}, {}), undefined);
-  assert.equal(availableKey({ geminiSecret: "saved" }, {}), "gemini");
+  assert.equal(availableKey({ geminiSecret: "saved" }, {}), "google");
   const models = modelSettings({}, {});
+  assert.equal(models.google, "gemini-4-hydrogen");
   assert.equal(models.gemini, "gemini-4-live");
   assert.equal(models.vercel, "openai/gpt-6.1-terra");
   assert.equal(models.openrouter, "openai/gpt-6.1-terra");

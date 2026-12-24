@@ -10,6 +10,8 @@ const program = (platform) =>
   platform === "win32" ? "llama-server.exe" : "llama-server";
 const source =
   "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct-GGUF/resolve/52d6c8ffea26cc873ac5ad116f8631268d7eb503/";
+// Hugging Face keeps large files on servers under these names.
+const mirrors = ["huggingface.co", "hf.co"];
 const model = {
   id: "qwen3-vl-2b",
   files: [
@@ -143,7 +145,7 @@ class OnDevice {
       let before = 0;
       for (const item of model.files) {
         await download(
-          { ...item, url: source + item.name },
+          { ...item, url: source + item.name, mirrors },
           this.file(item.name),
           {
             signal: controller.signal,

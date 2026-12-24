@@ -153,27 +153,29 @@ async function launch(name, list = apps) {
 // Hyprland gives every new window the keyboard, fades windows out and lets the
 // mouse pick the one that gets the keys. The bar comes back during a request,
 // so it would take the keys, end up in the next picture and pause the request
-// when the mouse passes over it. These rules cover Opensky's own windows only.
+// when the mouse passes over it. These rules cover the app's own windows only,
+// and those of an Opensky that runs beside Buddy. Rules have Buddy's own names,
+// because Opensky skips its rules when its variable already exists.
 // They live in the running compositor, never in a file, and a reload drops them.
 const barRules = `
-if not opensky_quiet then
+if not buddy_quiet then
   local function rule(name, effects)
     effects.name = name
-    effects.match = { title = "^Opensky$", xwayland = true }
+    effects.match = { title = "^(Buddy|Opensky)$", xwayland = true }
     return hl.window_rule(effects)
   end
-  rule("opensky-steady", {
+  rule("buddy-steady", {
     no_anim = true,
     no_follow_mouse = true,
     focus_on_activate = true,
     no_initial_focus = false,
   })
-  opensky_quiet = rule("opensky-quiet", { enabled = false, no_initial_focus = true })
+  buddy_quiet = rule("buddy-quiet", { enabled = false, no_initial_focus = true })
 end`;
 // The bar still gets the keyboard when somebody opens it, so this ends by itself.
 const quietBar = `${barRules}
-opensky_quiet:set_enabled(true)
-hl.timer(function() opensky_quiet:set_enabled(false) end, { timeout = 400, type = "oneshot" })`;
+buddy_quiet:set_enabled(true)
+hl.timer(function() buddy_quiet:set_enabled(false) end, { timeout = 400, type = "oneshot" })`;
 // Changing the focus moves the pointer to the middle of the window. Put it back
 // if it was over that window. Elsewhere, it would take the keyboard along.
 const giveBack = (window) => `

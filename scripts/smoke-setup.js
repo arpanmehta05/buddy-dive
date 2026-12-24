@@ -75,7 +75,7 @@ module.exports = async function checkSetup({
     }
   } else {
     await next();
-    await title("Let Opensky hear you");
+    await title("Let Buddy hear you");
     if (mac) {
       access.refuse = true;
       await next();
@@ -254,7 +254,7 @@ module.exports = async function checkSetup({
     "the practice to notice a finished request",
   );
   await run('go("ready")');
-  await title("Opensky is ready");
+  await title("Buddy is ready");
   await until(() => !find("coach"), "the practice panel to close");
   await until(
     () => ask('!input.hasAttribute("aria-description")'),

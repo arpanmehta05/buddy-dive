@@ -15,7 +15,7 @@ const temp = () => {
 after(() => {
   for (const dir of folders) fs.rmSync(dir, { recursive: true, force: true });
 });
-const desktop = (xdg) => path.join(xdg, "autostart", "opensky.desktop");
+const desktop = (xdg) => path.join(xdg, "autostart", "buddy.desktop");
 
 // Read an Exec line the way a session does: unescape the desktop entry string
 // first, then split and unquote the arguments, then resolve field codes.
@@ -65,11 +65,11 @@ test("Linux writes an XDG autostart entry for the AppImage and removes it", () =
   const text = fs.readFileSync(desktop(xdg), "utf8");
   assert.match(text, /^\[Desktop Entry\]\n/);
   assert.match(text, /^Type=Application$/m);
-  assert.match(text, /^Name=Opensky$/m);
+  assert.match(text, /^Name=Buddy$/m);
   assert.match(text, new RegExp(`^Exec="${appimage}" ${LOGIN_FLAG}$`, "m"));
   assert.match(text, /^Terminal=false$/m);
   assert.match(text, /^X-GNOME-Autostart-enabled=true$/m);
-  assert.match(text, /^X-Opensky-Managed=true$/m);
+  assert.match(text, /^X-Buddy-Managed=true$/m);
   login.set(false);
   assert.equal(login.enabled(), false);
   assert.equal(fs.existsSync(desktop(xdg)), false);
@@ -134,7 +134,7 @@ test("Linux leaves an entry that's off, changed or someone else's alone", (t) =>
     .replace(/0\.9\.11/, "0.9.10");
   for (const text of [
     own.replace("enabled=true", "enabled=false"),
-    own.replace("X-Opensky-Managed=true\n", ""),
+    own.replace("X-Buddy-Managed=true\n", ""),
     own.replace("Exec=", "Exec=env LANG=C "),
     own.replace(LOGIN_FLAG, LOGIN_FLAG + " --verbose"),
     own.replace(/^Exec=.*\n/m, ""),
@@ -229,14 +229,14 @@ test("Linux resolves unpackaged Electron, quoting and default XDG home", () => {
     });
 });
 
-test("an entry Opensky did not create is preserved and never claimed", () => {
+test("an entry Buddy did not create is preserved and never claimed", () => {
   const xdg = temp();
   const file = desktop(xdg);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const mine = [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=Opensky",
+    "Name=Buddy",
     "Exec=/opt/custom/opensky --my-own-flag",
     "Hidden=true",
     "",

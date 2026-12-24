@@ -2,6 +2,7 @@ const http = require("node:http");
 const https = require("node:https");
 const WebSocket = require("ws");
 const { isLoopback } = require("./gateway-url");
+const { lock } = require("./network-lock");
 
 // Some networks only let programs out through a proxy, and VPN programs such as
 // V2Ray often set one too. Browsers follow that setting. Node doesn't, so every
@@ -99,6 +100,7 @@ const followProxy = async (service) =>
 // Live conversations bring their own connection, which skips the global one.
 class ProxiedSocket extends WebSocket {
   constructor(url, options) {
+    lock.checkSocket(url);
     super(
       url,
       proxy?.current && !direct(new URL(url))

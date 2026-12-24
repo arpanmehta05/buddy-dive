@@ -159,7 +159,7 @@ class Keyboard:
             elif char in keys:
                 codes.append(keys[char][0])
             elif ord(char) < 0x20 or ord(char) == 0x7F:
-                raise ValueError("Opensky can't type control characters.")
+                raise ValueError("Buddy can't type control characters.")
             else:
                 return None
         return codes

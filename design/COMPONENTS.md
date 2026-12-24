@@ -99,7 +99,7 @@ A sheet that asks one question.
 
 ## Notice
 
-`note()` in the script · see `off-offline`, `update-daily`, `update-ready`
+`note()` in the script · see `off-offline`, `update-asks-less`
 
 The same sheet with a heading, one or two sentences and two buttons. For anything that went wrong or needs a decision that isn’t an approval. Left is the quiet choice, right is the way forward. No icon and no red.
 
@@ -129,7 +129,7 @@ A sheet whose first row is a 30 back button, a `heading` title and a 30 close bu
 | Selected item | `accent` with white text |
 | Top | Logo 32, “Opensky”, and its state with a colored dot |
 
-Order: the fix if something is off, Stop if busy, then Ask Opensky, Start listening, a line, Settings, Check for updates, a line, Quit. Leave out what can’t be used now. Don’t gray it out.
+Order: the fix if something is off, Stop if busy, then Ask Opensky, Start listening, a line, Settings, a line, Quit. Leave out what can’t be used now. Don’t gray it out.
 
 **Behavior.** Opens next to its icon and stays 10 inside the screen. Closes on a click elsewhere, Escape or a choice. Up, Down, Home, End and the first letter move through it.
 
@@ -268,7 +268,7 @@ One of several, with a circle at the left. A name, then one sentence on why you�
 
 ## Progress line
 
-`.prog` in setup, `.up1` in the bar · see `local-getting`, `update-getting`
+`.prog` in setup · see `local-getting`
 
 Real progress only, with numbers beside it: “0.9 of 1.9 GB”. If there’s no number, use the spinner. Never moves backward.
 

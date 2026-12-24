@@ -26,11 +26,11 @@ function launchFixture() {
   const options = {
     env: {
       APPDIR: "/tmp/.mount_test",
-      APPIMAGE: "/home/user/Apps here/Opensky.AppImage",
+      APPIMAGE: "/home/user/Apps here/Buddy.AppImage",
     },
-    execPath: "/tmp/.mount_test/opensky",
+    execPath: "/tmp/.mount_test/buddy",
     argv: [
-      "/tmp/.mount_test/opensky",
+      "/tmp/.mount_test/buddy",
       "--user-data-dir=/tmp/test profile",
       "--settings",
     ],
@@ -112,15 +112,15 @@ test("release launches use a disposable X11 profile without inherited credential
 
 test("only the expected archive or a FUSE-mounted AppImage can pass startup", () => {
   const profile = "--user-data-dir=/tmp/test profile";
-  const archive = "/tmp/app dir/opensky";
-  const image = "/tmp/app dir/Opensky.AppImage";
-  const mounted = "/tmp/.mount_test/opensky";
+  const archive = "/tmp/app dir/buddy";
+  const image = "/tmp/app dir/Buddy.AppImage";
+  const mounted = "/tmp/.mount_test/buddy";
   const flag = "--ozone-platform=x11";
   const check = (extra) =>
     checkOwner({
       target: image,
       exe: mounted,
-      type: "fuse.Opensky",
+      type: "fuse.Buddy",
       args: [mounted, profile, flag],
       profile,
       mode: "relaunch",
@@ -230,7 +230,7 @@ test("source and window-test launchers select X11 before Electron on Hyprland an
 
 test("an unflagged packaged Hyprland or GNOME launch relaunches once, never for Stop", () => {
   for (const env of [hyprland, gnome]) {
-    const argv = ["/usr/bin/opensky", "--settings"];
+    const argv = ["/usr/bin/buddy", "--settings"];
     assert(needsX11Relaunch(env, argv, "linux"));
     assert(!needsX11Relaunch(env, [...argv, "--ozone-platform=x11"], "linux"));
     assert(
@@ -252,7 +252,7 @@ test("the main process relaunches before initializing providers on both composit
       process: {
         platform: "linux",
         env,
-        argv: ["/usr/bin/opensky", "--settings"],
+        argv: ["/usr/bin/buddy", "--settings"],
       },
       require(id) {
         if (id === "electron") return { app };

@@ -2,7 +2,7 @@
 
 # Every screen
 
-109 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+104 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
@@ -11,10 +11,10 @@
 - [The bar](#the-bar) (11)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
-- [Settings](#settings) (21)
+- [Settings](#settings) (20)
 - [Menus](#menus) (6)
 - [When something is off](#when-something-is-off) (14)
-- [Updates](#updates) (5)
+- [After an update](#after-an-update) (1)
 - [Windows](#windows) (6)
 
 ## Setup
@@ -495,12 +495,6 @@
 
 <img src="screens/settings-instructions.jpg" width="500" alt="Instructions" />
 
-### Updates
-
-`settings-updates` · The version, when it last checked, one button.
-
-<img src="screens/settings-updates.jpg" width="500" alt="Updates" />
-
 ## Menus
 
 ### Menu bar menu
@@ -625,37 +619,13 @@
 
 <img src="screens/off-protected.jpg" width="500" alt="Protected window" />
 
-## Updates
+## After an update
 
 ### Fewer questions
 
 `update-asks-less` · Said once to people whose earlier version saved every click.
 
 <img src="screens/update-asks-less.jpg" width="500" alt="Fewer questions" />
-
-### Automatic updates
-
-`update-daily` · Names GitHub before Opensky contacts it for the first time.
-
-<img src="screens/update-daily.jpg" width="500" alt="Automatic updates" />
-
-### Downloading
-
-`update-getting` · Never in the way. People keep working.
-
-<img src="screens/update-getting.jpg" width="500" alt="Downloading" />
-
-### Ready to restart
-
-`update-ready` · Never restarts by itself.
-
-<img src="screens/update-ready.jpg" width="500" alt="Ready to restart" />
-
-### Can’t update itself
-
-`update-manual` · For a copy that runs from a disk image or an unpacked archive.
-
-<img src="screens/update-manual.jpg" width="500" alt="Can’t update itself" />
 
 ## Windows
 

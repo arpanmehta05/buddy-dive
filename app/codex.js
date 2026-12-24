@@ -29,6 +29,7 @@ const { Speech, noTranscript } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
 const { proxyVariables } = require("./proxy");
 const { connectorPath } = require("./connector");
+const { lock } = require("./network-lock");
 
 // Opensky shares its sign-in with the person's own Codex, and Codex reads their
 // settings with it. Their tools would act without Opensky's checks, so the AI
@@ -106,6 +107,8 @@ function command() {
 
 class Server {
   constructor() {
+    // Nothing here can see what Codex sends, so it only runs for ChatGPT.
+    lock.checkProgram("codex");
     const [program, args] = command();
     const env = { ...process.env };
     takeProviderEnvironment(env);
