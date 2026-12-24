@@ -233,7 +233,11 @@ function remember(recent, { action, text }) {
       chord,
       escaped: /^(?:escape|(?:ctrl|primary)\+\[)$/.test(chord),
       launcher: recent.launcher || launches.test(chord),
-      address: recent.address || /^(?:(?:primary|ctrl)\+l|alt\+d)$/.test(chord),
+      address:
+        recent.address ||
+        /^(?:(?:primary|ctrl)\+l|alt\+d|primary\+shift\+g|shift\+primary\+g)$/.test(
+          chord,
+        ),
       pasted: recent.pasted || pastes.test(chord),
       moved:
         recent.moved ||
@@ -248,9 +252,9 @@ function remember(recent, { action, text }) {
       next.typed = [...before, typed.at(-1) + character(chord)];
     return next;
   }
-  // A click doesn't end what Escape began in a shell.
+  // A click doesn't end what Escape or Ctrl+X began in a shell.
   if (action.includes("click") || action === "open")
-    return { ...recent, tabbed: false, chord: "", typed: [...typed, ""] };
+    return { ...recent, tabbed: false, typed: [...typed, ""] };
   return recent;
 }
 // Once Return was really sent, the text before it no longer waits for one.
@@ -376,7 +380,12 @@ function submits(step, app, recent) {
   if (!app) return "unknown";
   if (terminals.test(app.id)) return "run";
   if (messengers.test(app.id) && !recent.launcher) return "send";
-  if (step.text !== "space" && starts(app, recent)) return "run";
+  if (step.text !== "space" && starts(app, recent))
+    // Finder has no address box of its own, so this renames something. In
+    // Explorer, it could also be the address box or the Run box.
+    return app.id === "com.apple.finder" && !recent.launcher && !recent.address
+      ? "unknown"
+      : "run";
   return step.effect === "none" ? null : "unknown";
 }
 function key(step, app, platform, recent) {

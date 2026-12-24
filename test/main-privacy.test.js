@@ -389,7 +389,8 @@ test("with only a key in .env, the first request waits until people know what is
     bar.said.length = 0;
     await main.handlers.voice(event);
     assert.equal(notices()[0]?.right.act, "told");
-    // Continue is remembered, and sends what they had asked for.
+    // Continue is remembered, and sends what they asked for last.
+    main.ipcMain.emit("command", event, "how do I make text bigger?");
     bar.said.length = 0;
     main.ipcMain.emit("next", event, "told");
     assert.equal(api.config().told, id);

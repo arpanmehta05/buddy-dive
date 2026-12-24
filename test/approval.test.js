@@ -1046,3 +1046,16 @@ test("the stricter rules leave everyday work alone", async () => {
       JSON.stringify([platform, id, ...steps]),
     );
 });
+
+test("renaming in Finder asks without calling it a command", async () => {
+  const mac = { app: app("com.apple.finder"), platform: "darwin" };
+  const end = ["enter", write("holiday.txt"), "enter"];
+  const [asked, more] = await questions(chords(...end), mac);
+  assert.equal(asked.kind, "unknown");
+  assert(asked.hand);
+  assert.equal(more, undefined);
+  for (const open of ["primary+shift+g", "primary+space"]) {
+    const go = await questions(chords(open, write("/x"), "enter"), mac);
+    assert.equal(go.at(-1).kind, "run", open);
+  }
+});

@@ -338,6 +338,7 @@ const trace = (text, values) => {
 let request,
   acted = false;
 function rememberRequest(text) {
+  waiting = undefined;
   request = {
     text,
     number: numberCommand(text, numbers.active, config.language),
@@ -3406,7 +3407,7 @@ async function startListening(requested, automatic) {
     setup.open("ai");
     return;
   }
-  if (tellRecorded()) return;
+  if (tellRecorded(null)) return;
   if (!hearsDirectly() && !whisperLanguage(config.language))
     throw Error(
       "Buddy can’t turn this language into text on this computer yet. Type instead, or choose another language.",
@@ -3600,9 +3601,14 @@ const recorded = {
   nvidia:
     "Free to try. NVIDIA may record your screen and text to improve its products.",
 };
-function tellRecorded() {
+// What Continue goes on with: a typed request, or null for the microphone.
+let waiting;
+function tellRecorded(asked) {
   const id = provider();
   if (config.provider || !recorded[id] || config.told === id) return false;
+  waiting = asked;
+  // Nothing older can be repeated, and neither can this if they decline.
+  request = undefined;
   end("notice", {
     title: tr("Before your first request"),
     text: tr(recorded[id]),
@@ -3851,7 +3857,7 @@ ipcMain.on("command", (event, input, editor) => {
 // Buttons in the bar only name a step. They never carry a request or approve.
 ipcMain.on("next", (event, act) => {
   if (event.sender !== bar?.webContents || typeof act !== "string") return;
-  if (act === "dismiss") return;
+  if (act === "dismiss") return void (waiting = undefined);
   if (waylandOnly) return;
   if (act === "asks:seen") return write({ ...config, asksLess: true });
   if (act === "practice" || act === "practice:last") {
@@ -3867,8 +3873,13 @@ ipcMain.on("next", (event, act) => {
   }
   if (act.startsWith("setup:")) return setup.open(act.slice(6));
   if (act === "told") {
+    const asked = waiting;
+    waiting = undefined;
+    if (asked === undefined || lesson) return;
     write({ ...config, told: provider() });
-    act = "retry";
+    if (!asked) return ui("listen");
+    ({ request } = asked);
+    return run(asked.input);
   }
   if (act === "listen") return ui("listen");
   if (act !== "retry" && act !== "carry") return;
@@ -3930,7 +3941,8 @@ async function run(input, command) {
     setup.open("ai");
     return;
   }
-  if (!saved && !step && configured() && tellRecorded()) return;
+  if (!saved && !step && configured() && tellRecorded({ input, request }))
+    return;
   if (live) live.interrupt();
   else cancel();
   watchEscape();

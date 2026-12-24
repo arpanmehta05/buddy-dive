@@ -9,7 +9,7 @@ Buddy is based on [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal 
 ## What happens when you ask something
 
 1. You press the shortcut, usually **Ctrl+Space**, and type or speak.
-2. If you speak, a program on your laptop turns your voice into text. Your voice does not leave the laptop. (Gemini Live is different, see below.)
+2. If you speak, a program on your laptop turns your voice into text. With Google and NVIDIA, your voice does not leave the laptop. Live voice services are different, see below.
 3. Simple commands such as "scroll down" run right away. No AI is used.
 4. For anything else, Buddy sends your text and a picture of your screen to the AI you chose.
 5. The AI answers, or suggests steps such as "click here".
@@ -27,7 +27,9 @@ Buddy is based on [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal 
 
 **"Free" means they may keep pictures of your screen.** Close private windows first. For private work, use the offline choice at the end of this page.
 
-**Gemini Live** (`gemini`) is a separate choice. It sends your voice and screen to Google all the time while it listens. Buddy never picks it by itself.
+**The first time, Buddy shows a warning** that the free service may record your screen and text. Nothing is sent until you press **Continue**.
+
+**Live voice sends your voice out.** Gemini Live (`gemini`) sends your voice and screen to Google all the time while it listens. Buddy never picks it by itself. OpenAI and OpenRouter have live voice too, and Buddy **does** start OpenAI's live voice if `OPENAI_API_KEY` is your only key. ChatGPT gets voice clips if you turn off **Turn speech into text on this computer**.
 
 ## Set up on Windows
 
@@ -110,11 +112,11 @@ If the terminal says that CMake is missing, it is not on your PATH. The Homebrew
 
 ### Check that voice stays on your laptop
 
-Open **Settings → Voice** in Buddy. It shows who hears you. **Turn speech into text on this computer** should be on.
+Open **Settings → Voice** in Buddy. It shows who hears you. With Google or NVIDIA it says that speech is turned into text on your computer. With ChatGPT, keep **Turn speech into text on this computer** on.
 
 ## Work fully offline
 
-Then nothing leaves your laptop, not even pictures of your screen. The small offline AI makes more mistakes than Google or NVIDIA.
+Then Buddy sends nothing out, not even pictures of your screen. (Leave the Langfuse keys empty.) The small offline AI makes more mistakes than Google or NVIDIA.
 
 1. Install the tools from the offline voice section.
 2. Run `npm run servers`. This builds the voice program and the AI program.
@@ -124,7 +126,8 @@ Then nothing leaves your laptop, not even pictures of your screen. The small off
 ## How Buddy protects you
 
 - **Questions first.** Buddy asks before risky steps. This is on by default. For banking, email or work, choose **Every click and keystroke** in Settings. Do not choose **Never** when you use the web.
-- **Network lock.** Buddy itself can contact only the AI you chose, Langfuse if you turned it on, and your own laptop. There are three short exceptions: checking a key when you connect an AI, and downloading the offline AI or the ChatGPT helper when you ask for it. Buddy's own browser window is off unless you turn it on.
+- **More questions than Opensky.** Buddy also asks before it presses Return after typing in many apps, for example when it renames a file, and before it opens a typed link. On Linux it asks much more often.
+- **Network lock.** Buddy itself can contact only the AI you chose, Langfuse if you turned it on, and your own laptop. There are short exceptions that you start yourself: checking a key, signing in to ChatGPT, and downloading the offline AI or the ChatGPT helper. ChatGPT uses a separate program called Codex, and the lock cannot see what that program sends. Buddy's own browser window is off unless you turn it on.
 - **A list you can read.** `hosts.log` shows the time and name of each server Buddy contacted or refused. It never has your text or keys.
 - **No updates from Opensky.** Opensky cannot replace Buddy. This also means security fixes do not arrive by themselves. You bring them in.
 
@@ -161,7 +164,7 @@ Buddy reads `.env` from this folder or from the project folder. Never share that
 
 | Problem | Try this |
 | --- | --- |
-| "This address is blocked" | Buddy tried a server that is not your chosen AI. Check **Settings → Your AI** |
+| "Request failed. Check your network and API key." | Check the key and your internet. Then look in `hosts.log`: a line that ends with `blocked` means the network lock refused that server |
 | The shortcut does nothing | Another app may use Ctrl+Space. Open Buddy from the menu bar (Mac) or the tray (Windows) and change the shortcut in Settings |
 | Buddy cannot see or click on a Mac | Check step 7 of the Mac setup |
 | Voice is missing | Run `npm run whisper` again and read the last lines |

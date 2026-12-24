@@ -4,6 +4,23 @@ Phase 2 of 4. Reviewed: `buddy-setup` at `97dcfa4`. App code is identical to ups
 
 **Status words.** *Reproduced*: I ran the real module with fakes, or a throwaway shell. *Traced*: I read the whole code path but did not run it. *Suspected*: at least one link is not proven. *Latent*: harmless today, becomes real if the planned build is done without the fix.
 
+## 0. Status after the build
+
+The findings below describe the code **before** the build. This table says what happened to them. "Fixed" means that tests with fakes prove it and that an agent which did not write the fix tried to break it. Nothing was tried on a real Windows PC or Mac.
+
+| ID | Status |
+| --- | --- |
+| H1 | Fixed. The first fix had gaps on Windows (Explorer's address bar) and Mac (Escape, then `a`); both are closed. Your own unusual shell key bindings can still turn an allowed key into Return |
+| M1 | Fixed: clicks Buddy can't name ask where names are unavailable. In known apps with names, an unnamed click still relies on the AI's label |
+| M2 | Narrowed: typed addresses beyond a plain site name ask. A plain site name or a web search can still carry data |
+| M3 | Fixed: the updater is removed |
+| M4, M5 | Fixed |
+| M6, M7 | Fixed. "Send" can still be approved by voice in a known app |
+| L1, L4, L5, L6, L7 | Fixed. L4 could not be tried against Hugging Face |
+| L2 | Fixed; checked on a packaged Linux build only |
+| L3, L8 | No code change; good to know |
+| I1 | Fixed; checked on Linux only |
+
 ## 1. The main question
 
 **With Gemini or NVIDIA selected, does my screen, voice, text or key go anywhere other than that provider?**
