@@ -64,8 +64,10 @@ const korean = {
     "무료로 체험할 수 있습니다. NVIDIA가 화면과 텍스트를 기록해 제품 개선에 사용할 수 있습니다.",
   "Encrypted on {computer}. Only ever sent to NVIDIA. NVIDIA may record what you send and what the AI answers, to improve its products.":
     "{computer}에 암호화되어 저장됩니다. NVIDIA로만 전송됩니다. NVIDIA가 전송된 내용과 AI의 답변을 기록해 제품 개선에 사용할 수 있습니다.",
-  "Buddy’s own browser window is off. To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.":
-    "Buddy 전용 브라우저 창이 꺼져 있습니다. 켜려면 .env 파일에 BUDDY_ALLOW_BROWSER=true를 적고 Buddy를 다시 시작하세요.",
+  "Buddy’s own browser window is off": "Buddy 전용 브라우저 창이 꺼져 있습니다",
+  "To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.":
+    "켜려면 .env 파일에 BUDDY_ALLOW_BROWSER=true를 적고 Buddy를 다시 시작하세요.",
+  "Before your first request": "첫 요청을 보내기 전에",
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "{computer}에 암호화되어 저장됩니다. Google로만 전송됩니다. 무료 요금제에서는 Google이 전송된 내용을 제품 개선에 사용할 수 있습니다.",
   "ChatGPT isn’t connected yet": "ChatGPT가 아직 연결되지 않았습니다",
@@ -944,8 +946,10 @@ const simplifiedChinese = {
     "可免费试用。NVIDIA 可能会记录你的屏幕画面和文字，用于改进其产品。",
   "Encrypted on {computer}. Only ever sent to NVIDIA. NVIDIA may record what you send and what the AI answers, to improve its products.":
     "在{computer}上加密保存。只会发送给 NVIDIA。NVIDIA 可能会记录你发送的内容和 AI 的回答，用于改进其产品。",
-  "Buddy’s own browser window is off. To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.":
-    "Buddy 自带的浏览器窗口已关闭。要开启，请在 .env 文件中写入 BUDDY_ALLOW_BROWSER=true，然后重新启动 Buddy。",
+  "Buddy’s own browser window is off": "Buddy 自带的浏览器窗口已关闭",
+  "To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.":
+    "要开启，请在 .env 文件中写入 BUDDY_ALLOW_BROWSER=true，然后重新启动 Buddy。",
+  "Before your first request": "发送第一个请求之前",
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "在{computer}上加密保存。只会发送给 Google。使用免费版时，Google 可能会用你发送的内容改进其产品。",
   "ChatGPT isn’t connected yet": "ChatGPT 尚未连接",
@@ -1823,8 +1827,10 @@ const traditionalChinese = {
     "可免費試用。NVIDIA 可能會記錄你的螢幕畫面和文字，用於改進其產品。",
   "Encrypted on {computer}. Only ever sent to NVIDIA. NVIDIA may record what you send and what the AI answers, to improve its products.":
     "在{computer}上加密儲存。只會傳送給 NVIDIA。NVIDIA 可能會記錄你傳送的內容和 AI 的回答，用於改進其產品。",
-  "Buddy’s own browser window is off. To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.":
-    "Buddy 自己的瀏覽器視窗已關閉。若要開啟，請在 .env 檔案中寫入 BUDDY_ALLOW_BROWSER=true，然後重新啟動 Buddy。",
+  "Buddy’s own browser window is off": "Buddy 自己的瀏覽器視窗已關閉",
+  "To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.":
+    "若要開啟，請在 .env 檔案中寫入 BUDDY_ALLOW_BROWSER=true，然後重新啟動 Buddy。",
+  "Before your first request": "傳送第一個請求之前",
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "在{computer}上加密儲存。只會傳送給 Google。使用免費版時，Google 可能會用你傳送的內容改進其產品。",
   "ChatGPT isn’t connected yet": "ChatGPT 尚未連接",

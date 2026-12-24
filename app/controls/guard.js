@@ -830,7 +830,7 @@ class Guard {
         kind,
         app,
         words,
-        hand: needsHand(step, kind, item, recent),
+        hand: needsHand(step, kind, item, recent, app),
       };
       const answer = await this.approve(proposal);
       if (!answer) throw Error("Action cancelled");

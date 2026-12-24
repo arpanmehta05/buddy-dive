@@ -69,7 +69,7 @@ HTTP without encryption works only on this computer, or on your own network for 
 - **Apps that the AI controls for you.** If the AI types into your browser or mail app, that app sends it. The [questions](#when-opensky-asks-first) are the protection there, not the lock.
 - **Links that open in your usual browser**, such as the page where you get a key.
 
-**The host log.** `hosts.log` in Buddy’s settings folder lists the time and the name of each server that Buddy contacted, or that the lock refused, marked `blocked`. It never holds a path, a key or any content. Servers on this computer aren’t listed, and neither is anything that Codex or the browser window contacts. Only your user can read it. It keeps about 256 KB, and one older file, `hosts.log.1`. You can delete both at any time.
+**The host log.** `hosts.log` in Buddy’s settings folder lists the time and the name of each server that Buddy contacted, or that was refused, marked `blocked`. That includes anything that one of Buddy’s windows tried to load. It never holds a path, a key or any content. Servers on this computer aren’t listed, and neither is anything that Codex or the browser window contacts. Only your user can read it. It keeps about 256 KB, and one older file, `hosts.log.1`. You can delete both at any time.
 
 ### Langfuse
 
@@ -176,15 +176,15 @@ Each list gets a new random prefix. The system’s window and control identifier
 Opensky decides on this computer, using:
 
 - the name of the button or link, in 15 languages
-- the app in front. Return runs a command in a terminal and sends a message in a chat app
-- the key, such as Delete in File Explorer or Command + Delete
-- what was typed just before. A web address that carries data, such as `example.org/?note=…`, asks before it’s opened
+- the app in front. Return runs a command in a terminal and sends a message in a chat app. After typing, it asks in any app that isn’t known to be harmless, such as File Explorer, the Run box or Spotlight
+- the key, such as Delete in File Explorer or Command + Delete. In a terminal, all but a short list of harmless keys ask
+- what was typed just before. A web address with anything after the site’s name, such as `example.org/?note=…`, asks before it’s opened. So does an unusual one, such as `note.example.org`, or one with a user name or a number for a name. `example.org` and searches don’t
 
-Where Opensky can’t read the names of buttons, it asks before every click that nothing names, whatever the AI says about it. That’s so on Wayland, and on X11 without `python3-dbus` and `python3-xlib`. If it can’t tell which app is in front, it also asks for keys that run a command in a terminal.
+Where Opensky can’t read the names of buttons, it asks before every click that nothing names, whatever the AI says about it. That’s so on Wayland, and on X11 without `python3-dbus` and `python3-xlib`. If it can’t tell which app is in front, as on Linux, it treats every app like a terminal for keys, so Return and unusual shortcuts ask.
 
 A model must also say what each step causes. If any step omits that information or names an unknown effect, Opensky rejects the whole group before acting. ChatGPT, the private AI, an AI behind an API key or your own server can then send one corrected group, which goes through every check again. A declared effect can only add a question. Opensky still checks the app and the control independently.
 
-**This can still miss something.** A page can give a button a harmless name, or draw one Opensky can’t read. If it can’t read the button, a model that was tricked by the page could call the click harmless. **Every click and keystroke** asks before each click, text entry, recording, copied screen region and most shortcuts. Use it for anything sensitive. **Never** turns the questions off. A misread request or malicious page could then trigger an action you didn’t intend.
+**This can still miss something.** A site’s name can itself carry a few words, and a search goes to your search engine without a question. Text typed into a page can be sent by the page as you type. A shell with its own key settings could run a line with a key that Opensky takes for harmless. A page can give a button a harmless name, or draw one Opensky can’t read. If it can’t read the button, a model that was tricked by the page could call the click harmless. **Every click and keystroke** asks before each click, text entry, recording, copied screen region and most shortcuts. Use it for anything sensitive. **Never** turns the questions off. A misread request or malicious page could then trigger an action you didn’t intend.
 
 A question shows the action, the app, and the exact text with hidden characters made visible. It never shows the model’s description of its own plan. You can’t allow long text until you scroll to its end. Clicks in the first 400 ms are ignored, and no answer within 24 seconds means no.
 

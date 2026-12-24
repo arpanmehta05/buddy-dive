@@ -3406,6 +3406,7 @@ async function startListening(requested, automatic) {
     setup.open("ai");
     return;
   }
+  if (tellRecorded()) return;
   if (!hearsDirectly() && !whisperLanguage(config.language))
     throw Error(
       "Buddy can’t turn this language into text on this computer yet. Type instead, or choose another language.",
@@ -3592,8 +3593,24 @@ async function waitKeys(lifted, { signal, window, releasing, ...options }) {
   if (!now || (window && now !== window))
     throw Error("Paused · The target changed. Ask again.");
 }
-const browserOff =
-  "Buddy’s own browser window is off. To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.";
+// With only a key in the .env file, nobody has seen in setup that these free
+// services may keep what they get. Say it once, before the first request.
+const recorded = {
+  google: "Free. Google may use your screen and text to improve its products.",
+  nvidia:
+    "Free to try. NVIDIA may record your screen and text to improve its products.",
+};
+function tellRecorded() {
+  const id = provider();
+  if (config.provider || !recorded[id] || config.told === id) return false;
+  end("notice", {
+    title: tr("Before your first request"),
+    text: tr(recorded[id]),
+    left: { label: tr("Change"), act: "settings", page: "ai" },
+    right: { label: tr("Continue"), act: "told" },
+  });
+  return true;
+}
 // These commands are typed directly into the bar. They never enter the
 // model conversation, workflow files, or the bar's retry path.
 async function runBrowser(command) {
@@ -3814,7 +3831,13 @@ ipcMain.on("command", (event, input, editor) => {
     // It can open any website, so it needs a yes in the settings file.
     if (!browserAllowed(providerEnv)) {
       request = undefined;
-      return end("note", tr(browserOff));
+      return end("notice", {
+        title: tr("Buddy’s own browser window is off"),
+        text: tr(
+          "To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.",
+        ),
+        right: { label: tr("OK"), act: "dismiss" },
+      });
     }
     if (windowOnly.active && command.action !== "close") {
       request = undefined;
@@ -3843,6 +3866,10 @@ ipcMain.on("next", (event, act) => {
     return;
   }
   if (act.startsWith("setup:")) return setup.open(act.slice(6));
+  if (act === "told") {
+    write({ ...config, told: provider() });
+    act = "retry";
+  }
   if (act === "listen") return ui("listen");
   if (act !== "retry" && act !== "carry") return;
   // A stale retry for a local lesson must not reopen the microphone.
@@ -3903,6 +3930,7 @@ async function run(input, command) {
     setup.open("ai");
     return;
   }
+  if (!saved && !step && configured() && tellRecorded()) return;
   if (live) live.interrupt();
   else cancel();
   watchEscape();

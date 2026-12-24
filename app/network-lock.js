@@ -163,9 +163,13 @@ const fromDisk = /^(?:file|data|blob|devtools|chrome|chrome-extension):/i;
 function guardSession(session) {
   // Otherwise Chromium fetches a dictionary from Google at every start.
   session.setSpellCheckerLanguages([]);
-  session.webRequest.onBeforeRequest(({ url }, done) =>
-    done({ cancel: !fromDisk.test(url) }),
-  );
+  session.webRequest.onBeforeRequest(({ url }, done) => {
+    const cancel = !fromDisk.test(url);
+    const to = cancel && URL.parse(url)?.hostname;
+    if (cancel && !isLoopback(to))
+      module.exports.lock.log.add(to || "invalid", false);
+    done({ cancel });
+  });
 }
 const browserAllowed = (settings) => settings.BUDDY_ALLOW_BROWSER === "true";
 

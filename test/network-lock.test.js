@@ -300,6 +300,8 @@ test("windows load nothing from the internet, not even a dictionary", () => {
     webRequest: { onBeforeRequest: (listener) => (rule = listener) },
   });
   assert.deepEqual(languages, []);
+  const { log } = require("../app/network-lock").lock;
+  log.lines.length = 0;
   const cancelled = (url) => {
     let answer;
     rule({ url }, (result) => (answer = result.cancel));
@@ -309,6 +311,12 @@ test("windows load nothing from the internet, not even a dictionary", () => {
     assert.equal(cancelled(url), false, url);
   for (const url of ["https://x.example", "http://127.0.0.1", "wss://x", ""])
     assert.equal(cancelled(url), true, url);
+  // The host log names what was refused, and never the rest of the address.
+  assert.deepEqual(
+    log.lines.map((line) => line.replace(/^\S+ /, "")),
+    ["x.example blocked\n", "x blocked\n", "invalid blocked\n"],
+  );
+  log.lines.length = 0;
   assert.equal(browserAllowed({}), false);
   assert.equal(browserAllowed({ BUDDY_ALLOW_BROWSER: "1" }), false);
   assert.equal(browserAllowed({ BUDDY_ALLOW_BROWSER: "true" }), true);

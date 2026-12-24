@@ -81,10 +81,12 @@ function start(
       return compileFunction(
         fs.readFileSync(filename, "utf8") +
           `\nconfig = initial;
+          configPath = path.join(app.getPath("userData"), "preferences.json");
           setup = { owns: () => true, stopTrial() {}, ended() {}, close() {} };
           return {
             providerEnv, provider, configured, connect,
             use: (next) => (config = next),
+            config: () => config,
             sent(event) { bar = event.sender; bar.webContents = bar;
               bar.isDestroyed = () => false; toBar = (...args) => bar.said.push(args); },
           };`,
@@ -339,4 +341,70 @@ test("every service in setup opens its own page for keys", async (t) => {
   }
   await main.handlers.getKey({}, "constructor");
   assert.equal(pages.length, 1);
+});
+
+test("with only a key in .env, the first request waits until people know what is kept", async (t) => {
+  for (const [name, id, company] of [
+    ["GEMINI_API_KEY", "google", "Google"],
+    ["NVIDIA_API_KEY", "nvidia", "NVIDIA"],
+    ["OPENAI_API_KEY", "openai", null],
+  ]) {
+    const asked = [];
+    const main = start(t, {
+      env: { [name]: "synthetic" },
+      mocks: {
+        "./tracing": {
+          ...require("../app/tracing"),
+          createTracing: () => ({
+            asked: (text) => asked.push(text),
+            flush() {},
+            stopped() {},
+            follow: () => {},
+          }),
+        },
+      },
+    });
+    fs.mkdirSync(main.app.getPath("userData"), { recursive: true });
+    const api = main.boot();
+    const bar = {
+      mainFrame: {},
+      said: [],
+      send() {},
+      isFocused: () => true,
+      isVisible: () => true,
+    };
+    const event = { sender: bar, senderFrame: bar.mainFrame };
+    api.sent(event);
+    const notices = () =>
+      bar.said.flatMap(([, , data]) => (data?.notice ? [data.notice] : []));
+    main.ipcMain.emit("command", event, "how do I make text bigger?");
+    await new Promise((done) => setTimeout(done, 50));
+    if (!company) {
+      assert(notices().every(({ right }) => right.act !== "told"));
+      continue;
+    }
+    assert.match(notices()[0].text, RegExp(company + " may"));
+    assert.deepEqual(asked, []);
+    // Speaking waits too.
+    bar.said.length = 0;
+    await main.handlers.voice(event);
+    assert.equal(notices()[0]?.right.act, "told");
+    // Continue is remembered, and sends what they had asked for.
+    bar.said.length = 0;
+    main.ipcMain.emit("next", event, "told");
+    assert.equal(api.config().told, id);
+    assert(notices().every(({ right }) => right.act !== "told"));
+    assert(bar.said.some(([, name]) => name === "busy"));
+  }
+  // In setup or Settings they have read it already.
+  const main = start(t, {
+    env: { GEMINI_API_KEY: "synthetic" },
+    config: { provider: "google", voice: false },
+  });
+  const api = main.boot();
+  const bar = { mainFrame: {}, said: [], send() {} };
+  const event = { sender: bar, senderFrame: bar.mainFrame };
+  api.sent(event);
+  await main.handlers.voice(event);
+  assert.doesNotMatch(JSON.stringify(bar.said), /Before your first/);
 });

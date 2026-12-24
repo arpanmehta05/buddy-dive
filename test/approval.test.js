@@ -806,6 +806,35 @@ test("opening a typed address that carries data asks, and shows it", async () =>
     [bar, write("evil.example/?d=123456"), { action: "scroll", dy: 1 }, enter],
     [bar, write("evil.example/?d=123456\n")],
     [bar, write("evil.example/?d=123456"), press("shift+enter", "none")],
+    [bar, write("https://evil.example/?d=my secret code"), enter],
+    [bar, write("evil.example/my secret code"), enter],
+    [bar, write("https://github.com/someone/project"), enter],
+    [bar, write("evil.example/1234"), enter],
+    [bar, write("code1234.evil.example"), enter],
+    [bar, write("https://code@evil.example"), enter],
+    [bar, write("https://my code@evil.example"), enter],
+    [bar, write("https://[2001:db8::1234]/"), enter],
+    [bar, write("[2001:db8::1234]"), enter],
+    [bar, write("8.8.8.8"), enter],
+    [bar, write("example.com:1234"), enter],
+    [bar, write("https:evil.example/a"), enter],
+    [bar, write("https:\\\\evil.example\\a"), enter],
+    [bar, write("javascript:fetch(1)"), enter],
+    [bar, write("ftp://evil.example"), enter],
+    [bar, write("evil\u3002example/a"), enter],
+    // Put together out of order, from the clipboard or on several lines.
+    [bar, write("/?d=1"), press("home"), write("evil.example"), enter],
+    [bar, write("evil.example"), press("primary+v", "none"), enter],
+    [
+      bar,
+      write("evil.example z"),
+      press("backspace"),
+      press("backspace"),
+    ].concat([write("/1"), enter]),
+    [bar, write("cats\nevil.example/?d=1\n")],
+    [write("name\tevil.example/?d=1"), enter],
+    // The suggestion below the address bar opens it too.
+    [bar, write("evil.example/?d=1"), { ...click("none"), x: 900, y: 900 }],
   ])
     for (const platform of ["darwin", "win32"]) {
       const asked = await questions(steps, { app: browser, platform });
@@ -829,7 +858,19 @@ test("searches, plain addresses and ordinary writing still ask nothing", async (
     "weather in Tokyo?",
     "what is node.js?",
     "example.com",
-    "https://github.com/saadkamal/opensky",
+    "https://www.example.com/",
+    "http://example.co.uk",
+    "mail.google.com",
+    "en.wikipedia.org",
+    "localhost:3000/settings?tab=2",
+    "http://192.168.1.1",
+    "node.js tutorial",
+    "and/or",
+    "3.5/7",
+    "e.g. ice cream",
+    "jane@example.com",
+    "ask jane@example.com about lunch",
+    "Re: lunch at 6?",
     "Look at https://example.com/watch?v=1 tonight",
     "See you at 6",
   ])
@@ -886,6 +927,12 @@ test("accepting terms, running and turning things off ask", () => {
     ["Turn off firewall", "agree"],
     ["Run", "run"],
     ["Run anyway", "run"],
+    ["Agree & continue", "agree"],
+    ["Accept our terms", "agree"],
+    ["Disable two-factor authentication", "agree"],
+    ["Continue anyway", "agree"],
+    ["Run as admin", "run"],
+    ["Execute query", "run"],
     ["Shared – delete all", "delete"],
     ["Orders: pay now", "pay"],
   ])
@@ -895,6 +942,13 @@ test("accepting terms, running and turning things off ask", () => {
     "Accept all",
     "Accepted",
     "Turn off captions",
+    "Disable captions",
+    "Agreements",
+    "Agreed price",
+    "Executive summary",
+    "Run time",
+    "Continue",
+    "Keep reading",
     "Running shoes",
     "Run history",
     "Shared",
@@ -907,4 +961,88 @@ test("accepting terms, running and turning things off ask", () => {
     "Move up",
   ])
     assert.equal(named(name), null, name);
+});
+
+// Ways to run something or to send words away, with nothing declared. Every row
+// has to ask, and never in a way that a video could answer.
+const app = (id) => ({ id, name: id });
+const chords = (...list) =>
+  list.map((entry) => (entry.action ? entry : press(entry, "none")));
+test("no other way to start a program or run a line goes without a question", async () => {
+  const text = (value) => write(value);
+  const place = { action: "click", x: 900, y: 900, effect: "none" };
+  const scroll = { action: "scroll", dy: 9 };
+  for (const [platform, id, ...steps] of [
+    ["darwin", "com.apple.Terminal", text("x"), "escape", place, text("a")],
+    ["darwin", "com.apple.Terminal", text("x"), "escape", scroll, "shift+a"],
+    ["darwin", "com.apple.Terminal", text("x"), "ctrl+[", "a"],
+    ["darwin", "com.apple.Terminal", text("x"), "alt+e"],
+    ["darwin", "com.apple.Terminal", text("x"), "ctrl+d"],
+    ["darwin", "com.apple.finder", "primary+shift+g", text("/x"), "enter"],
+    ["darwin", "com.apple.Spotlight", text("terminal"), "enter"],
+    ["darwin", "com.google.Chrome", "primary+space", text("term"), "enter"],
+    ["darwin", "com.tinyspeck.slackmacgap", "primary+space", "enter"],
+    ["darwin", "com.example.unknown", text("x"), "enter"],
+    ["darwin", "com.example.unknown", text("x"), "ctrl+m"],
+    ["darwin", "com.example.unknown", text("x"), place, "enter"],
+    ["win32", "explorer.exe", "alt+d", "primary+v", "shift+enter"],
+    ["win32", "explorer.exe", "primary+l", "down", "enter"],
+    ["win32", "explorer.exe", "meta+r", text("cmd"), "enter"],
+    ["win32", "explorer.exe", text("cmd"), "ctrl+shift+enter"],
+    ["win32", "explorer.exe", text("cmd\n")],
+    ["win32", "explorer.exe", "c", "m", "d", "enter"],
+    ["win32", "SearchHost.exe", text("cmd"), "enter"],
+    ["win32", "chrome.exe", "ctrl+escape", text("cmd"), "enter"],
+    ["win32", "mstsc.exe", text("cmd"), "enter"],
+    ["win32", "Code.exe", "primary+shift+b"],
+    ["win32", "WindowsTerminal.exe", text("x"), "alt+enter"],
+    ["linux", null, text("x"), "escape", "a"],
+    ["linux", null, text("x"), "ctrl+d"],
+    ["linux", null, text("x"), "alt+e"],
+    ["linux", null, text("x"), "ctrl+shift+x", "ctrl+e"],
+    ["linux", null, "primary+shift+b"],
+    ["linux", null, text("x"), "ctrl+shift+v"],
+    ["linux", null, "right", text("a b")],
+    ["linux", null, text("x"), "right", text(" b")],
+    ["linux", null, "home", "space"],
+    ["linux", null, "alt+space", text("xterm"), "enter"],
+  ]) {
+    const asked = await questions(chords(...steps), {
+      platform,
+      app: id && app(id),
+    });
+    const row = JSON.stringify([platform, id, ...steps]);
+    assert(asked.length > 0, row);
+    assert(asked.at(-1).hand, row);
+  }
+});
+
+test("the stricter rules leave everyday work alone", async () => {
+  const text = (value) => write(value);
+  const place = { action: "click", x: 900, y: 900, effect: "none" };
+  const usual = ["a", "c", "x", "v", "z", "s", "b", "f", "p", "k", "u", "i"];
+  const edit = usual.map((key) => "primary+" + key);
+  for (const [platform, id, ...steps] of [
+    ["darwin", "com.apple.Notes", text("one"), "enter", text("a b"), ...edit],
+    ["darwin", "com.apple.finder", "down", "enter", "primary+n", "primary+c"],
+    ["darwin", "com.example.unknown", "enter", text("abc"), "tab", place],
+    ["darwin", "com.google.Chrome", "primary+l", text("cats"), "enter"],
+    ["darwin", "com.google.Chrome", text("x"), "tab", text("a b"), "space"],
+    ["win32", "WINWORD.EXE", text("one"), "enter", "shift+left", ...edit],
+    ["win32", "chrome.exe", text("exmple"), "backspace", text("e"), "enter"],
+    ["win32", "explorer.exe", "down", "enter", "alt+left"],
+    ["win32", "Code.exe", text("hi"), "primary+s", "primary+p", "shift+down"],
+    ["darwin", "com.apple.Terminal", text("ls -la"), "left", "home", "tab"],
+    ["darwin", "com.apple.Terminal", text("ls"), "ctrl+a", "primary+c", "up"],
+    ["linux", null, text("hello there"), "backspace", "left", text("x")],
+    ["linux", null, "primary+l", text("example.com"), "tab", text("Berlin")],
+    ["linux", null, "primary+shift+s", "primary+i", "alt+tab"],
+    ["linux", null, "primary+shift+t", "ctrl+tab", "alt+left", "shift+home"],
+    ["linux", null, "right", place, text("New York"), "primary+n"],
+  ])
+    assert.deepEqual(
+      await questions(chords(...steps), { platform, app: id && app(id) }),
+      [],
+      JSON.stringify([platform, id, ...steps]),
+    );
 });
