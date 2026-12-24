@@ -372,7 +372,7 @@ const screens = {
           "",
           "key",
           tr("Use an API key"),
-          tr("OpenAI, Google, OpenRouter, Vercel and more."),
+          tr("Google, NVIDIA, OpenAI, OpenRouter and more."),
           "key",
         ),
         way(
@@ -688,15 +688,20 @@ const screens = {
                 "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.",
                 { computer: here() },
               )
-            : service
+            : service?.name === "NVIDIA"
               ? tr(
-                  "Encrypted on {computer}. Only ever sent to {service}, never to Buddy.",
-                  { computer: here(), service: service.name },
-                )
-              : tr(
-                  "Encrypted on {computer}. Only ever sent to the service it belongs to.",
+                  "Encrypted on {computer}. Only ever sent to NVIDIA. NVIDIA may record what you send and what the AI answers, to improve its products.",
                   { computer: here() },
-                ),
+                )
+              : service
+                ? tr(
+                    "Encrypted on {computer}. Only ever sent to {service}, never to Buddy.",
+                    { computer: here(), service: service.name },
+                  )
+                : tr(
+                    "Encrypted on {computer}. Only ever sent to the service it belongs to.",
+                    { computer: here() },
+                  ),
         ),
       );
     }

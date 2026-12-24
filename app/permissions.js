@@ -89,6 +89,22 @@ async function requestMicrophone(system, openSettings) {
     "Turn on Buddy in System Settings → Privacy & Security → Microphone. Then quit and reopen Buddy.",
   );
 }
+// Electron allows windows everything by default. Buddy's need only two things,
+// and only the bar needs them: the microphone and a picture of the screen.
+// `bar` returns the bar's page.
+function onlyBarCaptures(session, bar) {
+  const allowed = (page, permission, kinds) =>
+    !!page &&
+    page === bar() &&
+    (permission === "display-capture" ||
+      (permission === "media" && kinds.every((kind) => kind === "audio")));
+  session.setPermissionRequestHandler((page, permission, answer, details) =>
+    answer(allowed(page, permission, details?.mediaTypes ?? [])),
+  );
+  session.setPermissionCheckHandler((page, permission, _origin, details) =>
+    allowed(page, permission, details?.mediaType ? [details.mediaType] : []),
+  );
+}
 // macOS ties a permission to an app's ID and its signature. If another build
 // with the same ID was allowed before, System Settings shows Opensky switched
 // on, but macOS still refuses this one. Remove that old entry before asking.
@@ -126,4 +142,9 @@ class OldAccess {
     }
   }
 }
-module.exports = { permissions, requestMicrophone, OldAccess };
+module.exports = {
+  permissions,
+  requestMicrophone,
+  onlyBarCaptures,
+  OldAccess,
+};

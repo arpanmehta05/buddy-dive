@@ -3400,7 +3400,7 @@
         },
         ai() {
           view(
-            `${copy("Choose your AI", "It reads your screen and works out the steps. You can switch any time.", "top")}<div class="ways in d2"><button class="way big" data-a="chatgpt"><span class="rec">Best for most people</span>${I.chat}<strong>Use ChatGPT</strong><p>Sign in with the account you have. Requests count toward your plan.</p></button><button class="way glass" data-a="local">${I.lock}<span><strong>Keep it on ${here()}</strong><p>Private and free. One 1.9 GB download.</p></span></button><button class="way glass" data-a="key">${I.key}<span><strong>Use an API key</strong><p>OpenAI, Google, OpenRouter, Vercel and more.</p></span></button><button class="way glass" data-a="server">${I.net}<span><strong>Connect your own server</strong><p>On your network or online, if it’s OpenAI compatible.</p></span></button></div>${foot("")}`,
+            `${copy("Choose your AI", "It reads your screen and works out the steps. You can switch any time.", "top")}<div class="ways in d2"><button class="way big" data-a="chatgpt"><span class="rec">Best for most people</span>${I.chat}<strong>Use ChatGPT</strong><p>Sign in with the account you have. Requests count toward your plan.</p></button><button class="way glass" data-a="local">${I.lock}<span><strong>Keep it on ${here()}</strong><p>Private and free. One 1.9 GB download.</p></span></button><button class="way glass" data-a="key">${I.key}<span><strong>Use an API key</strong><p>Google, NVIDIA, OpenAI, OpenRouter and more.</p></span></button><button class="way glass" data-a="server">${I.net}<span><strong>Connect your own server</strong><p>On your network or online, if it’s OpenAI compatible.</p></span></button></div>${foot("")}`,
           );
         },
         chatgpt() {
@@ -3475,6 +3475,7 @@
           view(
             `${copy("Paste your API key", "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.", "top")}<div class="card glass in d2"><div class="keyw"><input class="key" id="k" aria-label="API key" placeholder="Paste a key" autocomplete="off" spellcheck="false"><span class="tag" id="tag"></span></div><div class="safe" id="safe"></div><div id="kb"></div></div><div class="foot in d3"><button class="back" data-a="back" aria-label="Back">${I.back}</button>${[
               ["Google", "AIza-sample-key"],
+              ["NVIDIA", "nvapi-sample-key"],
               ["OpenAI", "sk-proj-sample-key"],
               ["OpenRouter", "sk-or-sample-key"],
               ["Vercel", "vck_sample-key"],
@@ -4244,7 +4245,7 @@
         switch() {
           return page(
             "Switch AI",
-            `${link("ChatGPT", "Uses the plan you already have", "", 'data-go="chatgpt"')}${link("On " + here(), "Private and free. One 1.9 GB download.", "", 'data-go="local"')}${S.ai !== "OpenRouter" ? link("OpenRouter", "Key from OPENROUTER_API_KEY", "", 'data-a="useRouter"') : ""}${link("API key", "OpenAI, Google, OpenRouter, Vercel and more", "", 'data-go="key"')}${link("Your own server", "On your network or online", "", 'data-go="server"')}<p class="tip">Your current AI stays connected until the new one works.</p>`,
+            `${link("ChatGPT", "Uses the plan you already have", "", 'data-go="chatgpt"')}${link("On " + here(), "Private and free. One 1.9 GB download.", "", 'data-go="local"')}${S.ai !== "OpenRouter" ? link("OpenRouter", "Key from OPENROUTER_API_KEY", "", 'data-a="useRouter"') : ""}${link("API key", "Google, NVIDIA, OpenAI, OpenRouter and more", "", 'data-go="key"')}${link("Your own server", "On your network or online", "", 'data-go="server"')}<p class="tip">Your current AI stays connected until the new one works.</p>`,
             "ai",
           );
         },
@@ -4491,6 +4492,10 @@
           "Google",
           [
             [
+              "Gemini 4 Hydrogen",
+              "Free. Google may use your screen and text to improve its products.",
+            ],
+            [
               "Gemini 4 Live",
               "Follows along live. Your voice goes to Google.",
               1,
@@ -4502,7 +4507,17 @@
             ],
             ["Gemini 4 Neon", "Your voice stays on this computer."],
           ],
-          ["Gemini 4 Live", "Gemini 4 Neon"],
+          ["Gemini 4 Live", "Gemini 4 Hydrogen"],
+        ],
+        [
+          /^nvapi-/,
+          "NVIDIA",
+          [
+            [
+              "Nemotron 3.5 Super VL",
+              "Free to try. NVIDIA may record your screen and text to improve its products.",
+            ],
+          ],
         ],
         [
           /^sk-or-/,
@@ -4576,7 +4591,7 @@
           m = PROV.find((x) => (name ? x[1] === name : v && x[0].test(v)));
         $("#safe").innerHTML =
           I.pad +
-          `<span>Encrypted on ${here()}. Only ever sent to ${m ? m[1] : "the service it belongs to"}, never to us.</span>`;
+          `<span>Encrypted on ${here()}. Only ever sent to ${m ? m[1] : "the service it belongs to"}${{ Google: ". On its free plan, Google may use what you send to improve its products.", NVIDIA: ". NVIDIA may record what you send and what the AI answers, to improve its products." }[m?.[1]] || ", never to us."}</span>`;
         $("#tag").innerHTML = m ? `<i class="st ok"></i>${m[1]}` : "";
         $("#nx").disabled = true;
         if (m) {
@@ -4586,7 +4601,7 @@
         $("#kb").innerHTML =
           v.startsWith("sk-") && v.length > 8
             ? `<div class="from">A few services use keys like this. Which one is yours from?<div class="chips">${["OpenAI", "DeepSeek"].map((n) => `<button data-from="${n}">${n}</button>`).join("")}</div></div>`
-            : `<div class="from">${v.length > 8 ? "Opensky doesn’t recognize this key. It works with keys from" : "Works with keys from"}<div class="chips">${["OpenAI", "Google", "OpenRouter", "Vercel", "DeepSeek", "TrustedRouter"].map((n) => `<span>${n}</span>`).join("")}</div></div>`;
+            : `<div class="from">${v.length > 8 ? "Opensky doesn’t recognize this key. It works with keys from" : "Works with keys from"}<div class="chips">${["OpenAI", "Google", "NVIDIA", "OpenRouter", "Vercel", "DeepSeek", "TrustedRouter"].map((n) => `<span>${n}</span>`).join("")}</div></div>`;
       }
       function addr() {
         const u = $("#u").value.trim(),
@@ -5274,7 +5289,7 @@
           model: "Gemini 4 Live",
           live: true,
           liveOk: true,
-          pair: ["Gemini 4 Live", "Gemini 4 Neon"],
+          pair: ["Gemini 4 Live", "Gemini 4 Hydrogen"],
         });
       /* screens:start */
       const SCREENS = [
@@ -5445,11 +5460,21 @@
             [
               "key-google",
               "API key: Google",
-              "Live model first. Says the voice goes to Google.",
+              "Free model first. Says that Google may use what you send.",
               () => {
                 at("ai");
                 A.key();
                 press("[data-k^=AIza]");
+              },
+            ],
+            [
+              "key-nvidia",
+              "API key: NVIDIA",
+              "One model, free to try. Says that NVIDIA may record what you send.",
+              () => {
+                at("ai");
+                A.key();
+                press("[data-k^=nvapi]");
               },
             ],
             [

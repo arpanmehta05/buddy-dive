@@ -212,6 +212,49 @@ test("a blank call ID after the first piece keeps the original", async () => {
     });
 });
 
+test("a count on every chunk keeps the last one and all of the text", async () => {
+  const counted = (part, completion_tokens, finish_reason = null) =>
+    event({
+      choices: [{ index: 0, delta: part, finish_reason }],
+      usage: { prompt_tokens: 9, completion_tokens },
+    });
+  const read = async (data) => {
+    const counts = [];
+    const seen = [];
+    const message = await readMessage(
+      response(data + "data: [DONE]\n\n"),
+      undefined,
+      (text) => seen.push(text),
+      "Google",
+      (count) => counts.push(count),
+    );
+    for (let i = 0; i < 20 && !counts.length; i++)
+      await new Promise(setImmediate);
+    return { message, seen, counts };
+  };
+  const last = [{ input: 9, output: 3 }];
+  const text = counted({ content: "One" }, 1) + counted({ content: " two" }, 2);
+  for (const end of [
+    counted({ content: " three" }, 3, "stop"),
+    // The last text and the finish reason without a count, which comes later.
+    delta({ content: " three" }, "stop") +
+      event({ choices: [], usage: { prompt_tokens: 9, completion_tokens: 3 } }),
+    counted({ content: " three" }, 3) + delta({}, "stop"),
+  ]) {
+    const { message, seen, counts } = await read(text + end);
+    assert.equal(message.content, "One two three");
+    assert.deepEqual(seen, ["One", "One two", "One two three"]);
+    assert.deepEqual(counts, last);
+  }
+  const { message, counts } = await read(
+    counted(calls(tool(args.slice(0, 8))), 1) +
+      counted(calls({ index: 0, function: { arguments: args.slice(8) } }), 2) +
+      counted({}, 3, "tool_calls"),
+  );
+  assert.equal(message.tool_calls[0].function.arguments, args);
+  assert.deepEqual(counts, last);
+});
+
 test("a tool may finish with its final fragment in the same event", async () => {
   const data =
     event({ choices: [], usage: {} }) +

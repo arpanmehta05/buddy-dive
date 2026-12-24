@@ -710,6 +710,8 @@ test("a repaint never allows a changed, ambiguous or interrupted click", async (
     { snapshot: () => view(button, { ...button, id: "other" }) },
   ]) {
     const desk = await painted(options);
+    // On Linux no answer means that names can't be read, so it asks first.
+    if (options.snapshot?.() === null) desk.guard.platform = "win32";
     await assert.rejects(
       desk.guard.before({ ...click, effect: "none" }, noop),
       /target changed/,

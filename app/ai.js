@@ -39,7 +39,7 @@ const services = [
         id: "gemini-4-hydrogen",
         name: "Gemini 4 Hydrogen",
         detail:
-          "Free to use. Google may use your screenshots and text to improve its products.",
+          "Free. Google may use your screen and text to improve its products.",
       },
       {
         connection: "gemini",
@@ -73,7 +73,7 @@ const services = [
         id: "nvidia/nemotron-3.5-super-vl-120b-a12b",
         name: "Nemotron 3.5 Super VL",
         detail:
-          "Free to try. NVIDIA may record your screenshots and text to improve its products.",
+          "Free to try. NVIDIA may record your screen and text to improve its products.",
       },
     ],
   },

@@ -50,6 +50,8 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
         requestSingleInstanceLock: () => false,
         quit() {},
         on() {},
+        getPath: () => "/no/buddy/settings",
+        getAppPath: () => "/no/buddy/source",
       },
       ipcMain,
       globalShortcut: { unregister() {}, isRegistered: () => false },

@@ -83,7 +83,10 @@ test("both free options say that the service may keep what it sees", () => {
     const model = services
       .flatMap((service) => service.models)
       .find((m) => m.connection === id && m.id === defaults[id]);
-    assert.match(model.detail, /^Free .*screenshots and text to improve/);
+    assert.match(
+      model.detail,
+      /^Free.* your screen and text to improve its products/,
+    );
   }
 });
 

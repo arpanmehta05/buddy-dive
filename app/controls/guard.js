@@ -383,6 +383,15 @@ class Guard {
       return items;
     });
   }
+  // Whether no button's name can be read here. Wayland never says where one is.
+  // On X11 the helper needs two Python packages, and without them it always
+  // answers nothing. A Mac or Windows can miss an answer now and then.
+  async blind() {
+    if (!this.bounds()) return true;
+    if (this.platform !== "linux") return false;
+    if (!this.looked) this.map().catch(() => {});
+    return !(await this.looked);
+  }
   // Whether the window with the keyboard is on another screen. True only if none
   // of it is on the shared one. Null if that isn't clear, and then nothing may
   // be sent. Windows and X11 can say at once where the window is. The place of
@@ -800,8 +809,9 @@ class Guard {
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     const app = review && !background ? this.front() : null;
-    const blind = !background && !this.bounds();
     const { platform } = this;
+    const blind = click && !item && !background && (await this.blind());
+    signal.throwIfAborted();
     const kind = review
       ? cost(step, { item, app, platform, recent, blind })
       : null;

@@ -2,10 +2,10 @@
 
 # Every screen
 
-104 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+105 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
-- [Choose your AI](#choose-your-ai) (16)
+- [Choose your AI](#choose-your-ai) (17)
 - [Permissions](#permissions) (5)
 - [Practice](#practice) (5)
 - [The bar](#the-bar) (11)
@@ -119,9 +119,15 @@
 
 ### API key: Google
 
-`key-google` · Live model first. Says the voice goes to Google.
+`key-google` · Free model first. Says that Google may use what you send.
 
 <img src="screens/key-google.jpg" width="500" alt="API key: Google" />
+
+### API key: NVIDIA
+
+`key-nvidia` · One model, free to try. Says that NVIDIA may record what you send.
+
+<img src="screens/key-nvidia.jpg" width="500" alt="API key: NVIDIA" />
 
 ### API key: OpenRouter
 

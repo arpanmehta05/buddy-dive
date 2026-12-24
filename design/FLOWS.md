@@ -75,7 +75,8 @@ Four ways in. All of them end with a model already chosen. People can press back
 | Person | Opensky | Screen |
 | --- | --- | --- |
 | Chooses it | Names the services it works with, and says where the key is kept | `key` |
-| Pastes a Google key | Recognizes it, selects Gemini 4 Live and says the voice goes to Google | `key-google` |
+| Pastes a Google key | Recognizes it, selects the free Gemini 4 Hydrogen and says that Google may use what you send | `key-google` |
+| Pastes an NVIDIA key | Recognizes it, selects its one model and says that NVIDIA may record what you send | `key-nvidia` |
 | Pastes another key | Recognizes it and selects the default for that service | `key-openrouter` |
 | Pastes a key that could be from two services | Asks which one. One click | `key-which` |
 | Pastes something else | Lists the services again | `key-unknown` |

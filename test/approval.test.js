@@ -603,9 +603,13 @@ test("words typed in two steps are never quoted as the whole message", async () 
 
 const write = (text, effect = "none") => ({ action: "type", text, effect });
 // Sends each step through the real checks and counts the questions.
-async function questions(steps, { app = null, platform, bounds } = {}) {
+async function questions(
+  steps,
+  { app = null, platform, bounds, snapshot } = {},
+) {
   const { guard, asked } = setup({ front: () => app });
   guard.platform = platform;
+  if (snapshot) guard.access.run = async () => snapshot();
   if (bounds) guard.bounds = bounds;
   await guard.observe("frame");
   for (const step of steps) await guard.before({ ...step }, async () => {});
@@ -762,6 +766,29 @@ test("a click asks where button names can’t be read, whatever the model says",
     }),
     [],
   );
+});
+
+test("a click asks on X11 without the helpers that read button names", async () => {
+  // Without python3-dbus or python3-xlib the helper always answers nothing.
+  const without = { platform: "linux", snapshot: () => null };
+  const place = { ...middle, effect: "none" };
+  const asked = await questions([place], without);
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].kind, "unknown");
+  assert(asked[0].hand);
+  // Scrolling, typing and moving stay as before.
+  const harmless = [
+    { action: "scroll", dy: 3 },
+    { action: "move", x: 500, y: 500 },
+    write("cats"),
+  ];
+  assert.deepEqual(await questions(harmless, without), []);
+  // With the helpers, nothing changes for a click between the buttons.
+  const elsewhere = { ...place, x: 900, y: 900 };
+  assert.deepEqual(await questions([elsewhere], { platform: "linux" }), []);
+  // Windows and Mac can miss one answer without it meaning anything.
+  for (const platform of ["win32", "darwin"])
+    assert.deepEqual(await questions([place], { ...without, platform }), []);
 });
 
 test("opening a typed address that carries data asks, and shows it", async () => {

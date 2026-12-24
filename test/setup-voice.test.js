@@ -28,7 +28,13 @@ function voiceSetup(platform = "win32") {
   const mocks = {
     electron: {
       ipcMain,
-      app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
+      app: {
+        requestSingleInstanceLock: () => false,
+        quit() {},
+        on() {},
+        getPath: () => "/no/buddy/settings",
+        getAppPath: () => "/no/buddy/source",
+      },
       globalShortcut: { unregister() {}, isRegistered: () => false },
       screen: {
         getPrimaryDisplay: () => ({

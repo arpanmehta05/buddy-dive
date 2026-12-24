@@ -41,6 +41,14 @@ test("a build has no updater and no place to publish to", () => {
     assert.ok(!manifest.build[target]?.publish, target);
 });
 
+test("other programs can’t run their own code inside an installed Buddy", () => {
+  assert.deepEqual(manifest.build.electronFuses, {
+    runAsNode: false,
+    enableNodeOptionsEnvironmentVariable: false,
+    enableNodeCliInspectArguments: false,
+  });
+});
+
 test("a saved choice to update automatically can’t be set again", () => {
   for (const value of [true, false])
     assert.throws(() => setOption({}, "automaticUpdates", value));

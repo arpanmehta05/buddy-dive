@@ -58,6 +58,14 @@ const korean = {
     "중지할 때까지 음성과 활성 창이 있는 화면이 {service}에 전송됩니다. 요금이 부과될 수 있습니다.",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "중지할 때까지 음성과 화면이 {service}(으)로 전송됩니다. 요금이 발생할 수 있습니다.",
+  "Free. Google may use your screen and text to improve its products.":
+    "무료입니다. Google이 화면과 텍스트를 제품 개선에 사용할 수 있습니다.",
+  "Free to try. NVIDIA may record your screen and text to improve its products.":
+    "무료로 체험할 수 있습니다. NVIDIA가 화면과 텍스트를 기록해 제품 개선에 사용할 수 있습니다.",
+  "Encrypted on {computer}. Only ever sent to NVIDIA. NVIDIA may record what you send and what the AI answers, to improve its products.":
+    "{computer}에 암호화되어 저장됩니다. NVIDIA로만 전송됩니다. NVIDIA가 전송된 내용과 AI의 답변을 기록해 제품 개선에 사용할 수 있습니다.",
+  "Buddy’s own browser window is off. To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.":
+    "Buddy 전용 브라우저 창이 꺼져 있습니다. 켜려면 .env 파일에 BUDDY_ALLOW_BROWSER=true를 적고 Buddy를 다시 시작하세요.",
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "{computer}에 암호화되어 저장됩니다. Google로만 전송됩니다. 무료 요금제에서는 Google이 전송된 내용을 제품 개선에 사용할 수 있습니다.",
   "ChatGPT isn’t connected yet": "ChatGPT가 아직 연결되지 않았습니다",
@@ -383,7 +391,7 @@ const korean = {
   "Then “Click 6”": "그런 다음 “Click 6”",
   "To the clipboard": "클립보드로",
   "Seconds of video": "초 길이의 영상",
-  "The local model isn’t part of this version of Opensky.":
+  "The local model isn’t part of this version of Buddy.":
     "이 버전의 Buddy에는 로컬 모델이 포함되어 있지 않습니다.",
   "I couldn’t locate that control.": "해당 항목을 찾을 수 없습니다.",
   "Ask a follow-up…": "이어서 질문하기…",
@@ -496,10 +504,10 @@ const korean = {
   "Private and free. One 1.9 GB download.":
     "비공개이며 무료입니다. 1.9GB를 한 번 다운로드합니다.",
   "API key": "API 키",
-  "OpenAI, Google, OpenRouter, Vercel and more":
-    "OpenAI, Google, OpenRouter, Vercel 등",
-  "OpenAI, Google, OpenRouter, Vercel and more.":
-    "OpenAI, Google, OpenRouter, Vercel 등을 지원합니다.",
+  "Google, NVIDIA, OpenAI, OpenRouter and more":
+    "Google, NVIDIA, OpenAI, OpenRouter 등",
+  "Google, NVIDIA, OpenAI, OpenRouter and more.":
+    "Google, NVIDIA, OpenAI, OpenRouter 등을 지원합니다.",
   "Your own server": "직접 운영하는 서버",
   "On your network or online": "내부 네트워크 또는 온라인",
   "Your current AI stays connected until the new one works.":
@@ -930,6 +938,14 @@ const simplifiedChinese = {
     "在你停止前，语音和活动窗口所在的屏幕会发送给 {service}。这可能会产生费用。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "在你停止之前，声音和屏幕会持续发送给 {service}。可能会产生费用。",
+  "Free. Google may use your screen and text to improve its products.":
+    "免费。Google 可能会用你的屏幕画面和文字改进其产品。",
+  "Free to try. NVIDIA may record your screen and text to improve its products.":
+    "可免费试用。NVIDIA 可能会记录你的屏幕画面和文字，用于改进其产品。",
+  "Encrypted on {computer}. Only ever sent to NVIDIA. NVIDIA may record what you send and what the AI answers, to improve its products.":
+    "在{computer}上加密保存。只会发送给 NVIDIA。NVIDIA 可能会记录你发送的内容和 AI 的回答，用于改进其产品。",
+  "Buddy’s own browser window is off. To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.":
+    "Buddy 自带的浏览器窗口已关闭。要开启，请在 .env 文件中写入 BUDDY_ALLOW_BROWSER=true，然后重新启动 Buddy。",
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "在{computer}上加密保存。只会发送给 Google。使用免费版时，Google 可能会用你发送的内容改进其产品。",
   "ChatGPT isn’t connected yet": "ChatGPT 尚未连接",
@@ -1240,7 +1256,7 @@ const simplifiedChinese = {
   "Then “Click 6”": "然后说“Click 6”",
   "To the clipboard": "复制到剪贴板",
   "Seconds of video": "秒视频",
-  "The local model isn’t part of this version of Opensky.":
+  "The local model isn’t part of this version of Buddy.":
     "此版本的 Buddy 不包含本地模型。",
   "I couldn’t locate that control.": "找不到该控件。",
   "Ask a follow-up…": "继续提问…",
@@ -1343,10 +1359,10 @@ const simplifiedChinese = {
   "Uses the plan you already have": "使用你已有的套餐",
   "Private and free. One 1.9 GB download.": "私密且免费。只需下载一次 1.9 GB。",
   "API key": "API 密钥",
-  "OpenAI, Google, OpenRouter, Vercel and more":
-    "OpenAI、Google、OpenRouter、Vercel 等",
-  "OpenAI, Google, OpenRouter, Vercel and more.":
-    "支持 OpenAI、Google、OpenRouter、Vercel 等。",
+  "Google, NVIDIA, OpenAI, OpenRouter and more":
+    "Google、NVIDIA、OpenAI、OpenRouter 等",
+  "Google, NVIDIA, OpenAI, OpenRouter and more.":
+    "支持 Google、NVIDIA、OpenAI、OpenRouter 等。",
   "Your own server": "你自己的服务器",
   "On your network or online": "在你的网络中或在线",
   "Your current AI stays connected until the new one works.":
@@ -1801,6 +1817,14 @@ const traditionalChinese = {
     "在你停止前，語音和使用中視窗所在的螢幕會傳送給 {service}。這可能會產生費用。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "在你停止之前，聲音和螢幕會持續傳送給 {service}。可能會產生費用。",
+  "Free. Google may use your screen and text to improve its products.":
+    "免費。Google 可能會用你的螢幕畫面和文字改進其產品。",
+  "Free to try. NVIDIA may record your screen and text to improve its products.":
+    "可免費試用。NVIDIA 可能會記錄你的螢幕畫面和文字，用於改進其產品。",
+  "Encrypted on {computer}. Only ever sent to NVIDIA. NVIDIA may record what you send and what the AI answers, to improve its products.":
+    "在{computer}上加密儲存。只會傳送給 NVIDIA。NVIDIA 可能會記錄你傳送的內容和 AI 的回答，用於改進其產品。",
+  "Buddy’s own browser window is off. To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.":
+    "Buddy 自己的瀏覽器視窗已關閉。若要開啟，請在 .env 檔案中寫入 BUDDY_ALLOW_BROWSER=true，然後重新啟動 Buddy。",
   "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
     "在{computer}上加密儲存。只會傳送給 Google。使用免費版時，Google 可能會用你傳送的內容改進其產品。",
   "ChatGPT isn’t connected yet": "ChatGPT 尚未連接",
@@ -2111,7 +2135,7 @@ const traditionalChinese = {
   "Then “Click 6”": "然後說「Click 6」",
   "To the clipboard": "複製到剪貼簿",
   "Seconds of video": "錄影秒數",
-  "The local model isn’t part of this version of Opensky.":
+  "The local model isn’t part of this version of Buddy.":
     "此版本的 Buddy 不包含本機模型。",
   "I couldn’t locate that control.": "找不到該控制項。",
   "Ask a follow-up…": "繼續提問…",
@@ -2214,10 +2238,10 @@ const traditionalChinese = {
   "Uses the plan you already have": "使用你現有的方案",
   "Private and free. One 1.9 GB download.": "私密且免費，只需下載一次 1.9 GB。",
   "API key": "API 金鑰",
-  "OpenAI, Google, OpenRouter, Vercel and more":
-    "OpenAI、Google、OpenRouter、Vercel 等",
-  "OpenAI, Google, OpenRouter, Vercel and more.":
-    "支援 OpenAI、Google、OpenRouter、Vercel 等。",
+  "Google, NVIDIA, OpenAI, OpenRouter and more":
+    "Google、NVIDIA、OpenAI、OpenRouter 等",
+  "Google, NVIDIA, OpenAI, OpenRouter and more.":
+    "支援 Google、NVIDIA、OpenAI、OpenRouter 等。",
   "Your own server": "你自己的伺服器",
   "On your network or online": "在你的網路中或線上",
   "Your current AI stays connected until the new one works.":

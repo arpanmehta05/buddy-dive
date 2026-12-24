@@ -42,6 +42,12 @@ process.env.OPENSKY_CUSTOM_BASE_URL = "https://gateway.example.com/team/v1/";
 delete process.env.OPENROUTER_API_KEY;
 delete process.env.TRUSTEDROUTER_API_KEY;
 delete process.env.GEMINI_API_KEY;
+delete process.env.NVIDIA_API_KEY;
+delete process.env.BUDDY_PROVIDER;
+for (const name of Object.keys(process.env))
+  if (name.startsWith("LANGFUSE_")) delete process.env[name];
+// The app’s own browser window is off by default. Its tests need it.
+process.env.BUDDY_ALLOW_BROWSER = "true";
 delete process.env.HYPRLAND_INSTANCE_SIGNATURE;
 // Never open a page, a system prompt or System Settings during the test.
 shell.opened = [];
@@ -645,6 +651,16 @@ app
       `{const f=view.querySelector(".field");f.value="AIza"+"x".repeat(35);f.oninput();$("next").click()}`,
     );
     await until(() => !setupWindow(), "setup to close after connecting");
+    // The free model comes first. It gets no sound, only words and pictures.
+    await check('prefs.provider === "google"');
+    const free = await prefs();
+    assert.equal(free.model, "gemini-4-hydrogen");
+    assert.equal(free.hears, "here");
+    // A live conversation is a choice somebody makes in Settings.
+    await run(
+      'sky.invoke("connect", { connection: "gemini", model: "gemini-4-live" })',
+    );
+    await run('sky.invoke("settings").then(applyPrefs)');
     await check('prefs.provider === "gemini"');
     const google = await prefs();
     assert.equal(google.model, "gemini-4-live");

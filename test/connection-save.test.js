@@ -20,7 +20,14 @@ function session(initial = {}, env = {}, disk = {}) {
   ipcMain.handle = (name, fn) => (handlers[name] = fn);
   const mocks = {
     electron: {
-      app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
+      app: {
+        requestSingleInstanceLock: () => false,
+        quit() {},
+        on() {},
+        getPath: () => "/no/buddy/settings",
+        getAppPath: () => "/no/buddy/source",
+        ...disk.app,
+      },
       ipcMain,
       globalShortcut: { unregister() {}, isRegistered: () => false },
       safeStorage: {
@@ -277,6 +284,43 @@ test("Switch AI can check an inactive OpenRouter environment key without exposin
   assert.equal(row(), undefined);
   ui.prefs.provider = "routerlive";
   assert.equal(row(), undefined);
+});
+
+test("Switch AI offers each service whose key is already set, except the current one", () => {
+  const panel = { addEventListener() {}, querySelector() {}, append() {} };
+  const context = {
+    panel,
+    window: panel,
+    $: () => panel,
+    h() {},
+    fail() {},
+    tip() {},
+    tr: (s, args) => s.replace("{variable}", args?.variable),
+    opens: (title, detail) => ({ title, detail }),
+    prefs: {},
+    sky: { invoke: () => new Promise(() => {}) },
+  };
+  const titles = runInNewContext(
+    readFileSync(require.resolve("../app/settings"), "utf8") +
+      `\n(next) => {
+        prefs = next;
+        return JSON.stringify(pages.switch()
+          .filter((entry) => entry?.detail?.startsWith("Key from"))
+          .map((entry) => entry.title));
+      }`,
+    context,
+  );
+  const env = {
+    GEMINI_API_KEY: "a",
+    NVIDIA_API_KEY: "b",
+    OPENROUTER_API_KEY: "c",
+  };
+  const shown = (provider, set = env) =>
+    JSON.parse(titles({ provider, credentials: credentials({}, set) }));
+  assert.deepEqual(shown("google"), ["NVIDIA", "OpenRouter"]);
+  assert.deepEqual(shown("gemini"), ["NVIDIA", "OpenRouter"]);
+  assert.deepEqual(shown("nvidia"), ["Google", "OpenRouter"]);
+  assert.deepEqual(shown("chatgpt", {}), []);
 });
 
 test("an earlier check cannot undo a newer model, key or setup progress", async () => {

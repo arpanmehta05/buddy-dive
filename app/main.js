@@ -39,6 +39,11 @@ const {
 if (needsX11Relaunch(process.env, process.argv, process.platform))
   return relaunchX11(app);
 
+// Before anything below can keep its own copy of fetch or open a window.
+const { lock, guardSession, browserAllowed } = require("./network-lock");
+lock.install();
+app.on("session-created", guardSession);
+
 const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
@@ -61,6 +66,7 @@ const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
 const { DeepSeek, deepseekModels } = require("./deepseek");
+const { Nvidia } = require("./nvidia");
 const {
   ready,
   whisperReady,
@@ -89,7 +95,10 @@ const {
   reviewLevel,
   askLess,
   listensOnOpen,
+  destination,
 } = require("./providers");
+const { readEnvFiles } = require("./env-file");
+const { createTracing, tracingConfig } = require("./tracing");
 const { scrollCheck } = require("./controls/outcome");
 const {
   WindowOnly,
@@ -110,7 +119,12 @@ const { OnDevice } = require("./on-device");
 const { Setup } = require("./setup-window");
 const { Presence } = require("./presence");
 const { normalizeBaseUrl } = require("./gateway-url");
-const { permissions, requestMicrophone, OldAccess } = require("./permissions");
+const {
+  permissions,
+  requestMicrophone,
+  onlyBarCaptures,
+  OldAccess,
+} = require("./permissions");
 const { compact, BarBounds, trim, watchDisplays } = require("./bar-bounds");
 const {
   Visibility,
@@ -231,7 +245,23 @@ const shortcuts = new LocalCommands();
 // actual input and capture, including native Wayland clients.
 // GNOME does the same through its desktop portal.
 const compositor = Boolean(driver.hypr || driver.gnome);
-const providerEnv = takeProviderEnvironment(process.env);
+// A private .env file fills in what the environment doesn't set. The one in the
+// project's folder counts only when Buddy runs from its source.
+const providerEnv = {
+  ...readEnvFiles([
+    app.getPath("userData"),
+    ...(app.isPackaged ? [] : [app.getAppPath()]),
+  ]),
+  ...takeProviderEnvironment(process.env),
+};
+const tracing = createTracing(tracingConfig(providerEnv));
+lock.logTo(path.join(app.getPath("userData"), "hosts.log"));
+// Only the AI in use may be reached, and Langfuse if somebody turned it on.
+lock.follow(() =>
+  waylandOnly
+    ? []
+    : [configured() && destination(provider(), config), tracing.hostname],
+);
 const mac = process.platform === "darwin";
 const windows = process.platform === "win32";
 let bar,
@@ -879,7 +909,10 @@ setupHandler("set", (event, name, value) => {
     throw Error("That setting couldn’t be changed.");
   return change(name, value);
 });
-handle("account", (login) => account(login === true));
+// Signing in needs Codex before ChatGPT is the AI in use.
+handle("account", (login) =>
+  lock.during(["codex"], () => account(login === true)),
+);
 handle("startAtLogin", (enabled) => {
   if (typeof enabled !== "boolean") throw Error("Choose on or off.");
   login.set(enabled);
@@ -1796,6 +1829,7 @@ function cancel({ keepWarm = true } = {}) {
   if (!numbers.active) clearOverlay();
 }
 function stop(message = "") {
+  tracing.stopped(message);
   const blocked = message && guard.blocked && guard.reason;
   windowOnly.clear();
   candidate = undefined;
@@ -3028,6 +3062,7 @@ function connect() {
     trustedrouter: TrustedRouter,
     vercel: Vercel,
     deepseek: DeepSeek,
+    nvidia: Nvidia,
     custom: CustomGateway,
   }[mode];
   let settled;
@@ -3083,11 +3118,13 @@ function connect() {
         beforeNextStep = showStop();
     }, 600);
   }
-  return (live = new Client(key, {
+  const callbacks = {
     prepare,
     tr: trace,
     provider: mode,
     model: modelSettings(config, providerEnv)[mode],
+    // Both report token counts if asked. Without tracing nobody reads them.
+    streamUsage: tracing.enabled && ["google", "nvidia"].includes(mode),
     ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
     ...(mode === "here"
       ? {
@@ -3278,19 +3315,22 @@ function connect() {
       return frame;
     },
     arm,
-  }));
+  };
+  return (live = new Client(key, tracing.wrap(callbacks, { secrets: [key] })));
 }
 ipcMain.handle("settings", (event) => {
   if (ours(event)) return settings();
 });
+// The names are each service's "keyPage" in ai.js.
 const links = {
-  openai: "https://platform.openai.com/api-keys",
-  google: "https://aistudio.google.com/apikey",
+  api: "https://platform.openai.com/api-keys",
+  gemini: "https://aistudio.google.com/apikey",
   openrouter: "https://openrouter.ai/settings/keys",
   vercel:
     "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys&title=AI+Gateway+API+Keys",
   deepseek: "https://platform.deepseek.com/api_keys",
   trustedrouter: "https://trustedrouter.com/console/api-keys",
+  nvidia: "https://build.nvidia.com/settings/api-keys",
   voiceGuide:
     "https://github.com/saadkamal/opensky/blob/main/docs/local.md#add-voice-with-whisper",
 };
@@ -3552,6 +3592,8 @@ async function waitKeys(lifted, { signal, window, releasing, ...options }) {
   if (!now || (window && now !== window))
     throw Error("Paused · The target changed. Ask again.");
 }
+const browserOff =
+  "Buddy’s own browser window is off. To turn it on, write BUDDY_ALLOW_BROWSER=true in the .env file and start Buddy again.";
 // These commands are typed directly into the bar. They never enter the
 // model conversation, workflow files, or the bar's retry path.
 async function runBrowser(command) {
@@ -3769,6 +3811,11 @@ ipcMain.on("command", (event, input, editor) => {
   if (task) return computerCommand(task);
   const command = browserCommand(input);
   if (command) {
+    // It can open any website, so it needs a yes in the settings file.
+    if (!browserAllowed(providerEnv)) {
+      request = undefined;
+      return end("note", tr(browserOff));
+    }
     if (windowOnly.active && command.action !== "close") {
       request = undefined;
       return end("note", tr(unsupported));
@@ -3939,6 +3986,7 @@ async function run(input, command) {
         finish(tr("Couldn’t find that on your screen."), "reply");
         return;
       }
+      tracing.asked(input);
       const client = connect();
       const request = client.ask(input);
       // Realtime starts its own epoch synchronously inside ask().
@@ -4044,6 +4092,7 @@ else
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));
     // Voice works with every model here. Keep the choice of anyone who made one.
     if (whisper) config = { localVoice: true, ...config };
+    onlyBarCaptures(session.defaultSession, () => bar?.webContents);
     session.defaultSession.setDisplayMediaRequestHandler((req, callback) => {
       if (waylandOnly || req.frame !== bar.webContents.mainFrame)
         return callback(null);
@@ -4206,7 +4255,13 @@ else
       app.quit();
     });
   });
-app.on("will-quit", () => {
+let flushed = false;
+app.on("will-quit", (event) => {
   cleanup();
   globalShortcut.unregisterAll();
+  // Give Langfuse a second for what it hasn't got yet, once.
+  if (flushed || !tracing.pending) return;
+  flushed = true;
+  event.preventDefault();
+  tracing.flush(1000).finally(() => app.quit());
 });

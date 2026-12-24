@@ -237,7 +237,8 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | Key from | Starts with | Live conversation |
 | --- | --- | --- |
 | OpenAI | GPT-6.1 Terra | GPT Realtime 2.1 |
-| Google | Gemini 4 Live, which is a live conversation | Gemini 4 Live or 3.8 Live. Turn it off to use Gemini 4 Neon |
+| Google | Gemini 4 Hydrogen, which is free. Google may use what you send to improve its products | Gemini 4 Live or 3.8 Live |
+| NVIDIA | Nemotron 3.5 Super VL, free to try. NVIDIA may record what you send | – |
 | OpenRouter | GPT-6.1 Terra | Gemini 3.8 Live |
 | Vercel AI Gateway | GPT-6.1 Terra | – |
 | DeepSeek | DeepSeek Flash | – |
@@ -255,11 +256,11 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 
 | Rule | What must stay true |
 | --- | --- |
-| **AI-1** | The AI you have stays connected until the new one works. If you set `OPENROUTER_API_KEY`, **Switch AI** lets you return to OpenRouter without pasting the key. It checks the key only when you choose that row. |
+| **AI-1** | The AI you have stays connected until the new one works. If you set `GEMINI_API_KEY`, `NVIDIA_API_KEY` or `OPENROUTER_API_KEY`, **Switch AI** lets you choose that service without pasting the key. It checks the key only when you choose that row. |
 | **AI-2** | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours. Only the latest choice can replace the current connection, after a successful response (HTTP 2xx). A late check can’t undo a newer choice or changes you made in Settings. |
 | **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
 | **AI-4** | Keys are encrypted by your system. If it can’t do that, Opensky doesn’t save the key. |
-| **AI-5** | Opensky never switches to another AI by itself, and a failed ChatGPT request never turns into API charges. |
+| **AI-5** | Opensky never switches to another AI by itself, and a failed ChatGPT request never turns into API charges. Before anybody chose one, a key in the environment or the `.env` file counts as the choice: the one that `BUDDY_PROVIDER` names, or else the first of Google, OpenAI, OpenRouter, Vercel, DeepSeek, TrustedRouter and NVIDIA. A name it doesn’t know chooses nothing. A Google key alone never starts a live conversation. |
 | **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
 | **AI-7** | A broken entry in ChatGPT’s list doesn’t hide the other models. On your own server, neither does one that refuses your key, unless all the models Opensky tests refuse it. When you change ChatGPT models in Settings, Opensky checks that your account offers the new model for pictures. If the check fails, you keep the current model. For loopback, private IP and `.local` addresses, browsing the list makes no model requests. **Continue** in setup and a new selection in **More models** check just the chosen model. For other addresses, Opensky checks up to four models while fetching the list. Checks use a tiny test picture, never your screen. Setup disables listed models that fail the picture test. If the server doesn’t support listing models, you can enter a name. That model must return a usable answer. If it answers but vision is uncertain, Opensky warns you before you choose it. A refused key or network failure still needs to be resolved first. |
 | **AI-8** | HTTP works only for loopback addresses, private network IP addresses and device names such as `studio.local`. Opensky warns before using unencrypted HTTP on the network. Other hostnames require HTTPS even if they resolve to private addresses. |
@@ -289,16 +290,17 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 <td align="center" width="33%"><img src="design/screens/key-google.jpg" width="280" alt="API key: Google"><br>API key: Google<br><code>key-google</code></td>
 </tr>
 <tr>
+<td align="center" width="33%"><img src="design/screens/key-nvidia.jpg" width="280" alt="API key: NVIDIA"><br>API key: NVIDIA<br><code>key-nvidia</code></td>
 <td align="center" width="33%"><img src="design/screens/key-openrouter.jpg" width="280" alt="API key: OpenRouter"><br>API key: OpenRouter<br><code>key-openrouter</code></td>
 <td align="center" width="33%"><img src="design/screens/key-which.jpg" width="280" alt="API key: which service?"><br>API key: which service?<br><code>key-which</code></td>
-<td align="center" width="33%"><img src="design/screens/key-unknown.jpg" width="280" alt="API key: not recognized"><br>API key: not recognized<br><code>key-unknown</code></td>
 </tr>
 <tr>
+<td align="center" width="33%"><img src="design/screens/key-unknown.jpg" width="280" alt="API key: not recognized"><br>API key: not recognized<br><code>key-unknown</code></td>
 <td align="center" width="33%"><img src="design/screens/server.jpg" width="280" alt="Your own server"><br>Your own server<br><code>server</code></td>
 <td align="center" width="33%"><img src="design/screens/server-done.jpg" width="280" alt="Your own server: connected"><br>Your own server: connected<br><code>server-done</code></td>
-<td align="center" width="33%"><img src="design/screens/server-name.jpg" width="280" alt="Your own server: type the model"><br>Your own server: type the model<br><code>server-name</code></td>
 </tr>
 <tr>
+<td align="center" width="33%"><img src="design/screens/server-name.jpg" width="280" alt="Your own server: type the model"><br>Your own server: type the model<br><code>server-name</code></td>
 <td align="center" width="33%"><img src="design/screens/server-none.jpg" width="280" alt="Your own server: no answer"><br>Your own server: no answer<br><code>server-none</code></td>
 <td align="center" width="33%"><img src="design/screens/win-ai.jpg" width="280" alt="Choose your AI"><br>Choose your AI<br><code>win-ai</code></td>
 </tr>
@@ -513,10 +515,11 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 
 ## Separate browser window
 
-Type `open browser https://example.org/` to open a site in its own window. Type `close browser` or close the window to clear its session. The shorter `open browser` still launches your usual browser. A site can act on what you enter immediately. Keep private links, passwords and payment information out of these commands. [Examples and limitations](docs/browser.md)
+This is off in Buddy, because it can open any website. Set `BUDDY_ALLOW_BROWSER=true` in the `.env` file to use it. Then type `open browser https://example.org/` to open a site in its own window. Type `close browser` or close the window to clear its session. The shorter `open browser` still launches your usual browser. A site can act on what you enter immediately. Keep private links, passwords and payment information out of these commands. [Examples and limitations](docs/browser.md)
 
 | Rule | What must stay true |
 | --- | --- |
+| **WEB-0** | The window is off until somebody sets `BUDDY_ALLOW_BROWSER=true`. Until then its commands are refused on this computer and never go to an AI. |
 | **WEB-1** | Only the bar accepts these typed commands. They end any live session and stay out of model requests and retries. The website receives the visit and any information you submit. |
 | **WEB-2** | One HTTPS origin per temporary session. The window has no access to your regular profile, desktop input, app bridge, downloads or new windows. |
 | **WEB-3** | Each click, field replacement or drop-down choice needs one visible, stable, enabled control and fresh approval by hand. Show the site, control, any named group and a preview or exact words. Recheck the same page, dialog, group, control and option before acting. Refusal, takeover or a changed target ends the attempt. |
@@ -662,7 +665,9 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **Pay, order or book** | Yes | No, use a click or the keys |
 | **Delete** | Yes | No, use a click or the keys |
 | **Run a command** | Yes | No, use a click or the keys |
-| **Click something it can’t read** | Yes, unless the AI says it’s harmless | No, use a click or the keys |
+| **Accept, confirm or agree to something** | Yes | No, use a click or the keys |
+| **Open a typed web address that carries data** | Yes | No, use a click or the keys |
+| **Click something it can’t read** | Yes, unless the AI says it’s harmless and names can be read here | No, use a click or the keys |
 
 **How it decides.** Opensky looks at the name of the button, in 15 languages, at the app in front and at the key. Return runs a command in a terminal and sends a message in a chat, for example. The AI also has to say what each step causes. If Opensky can’t tell, it asks.
 
@@ -684,9 +689,9 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **ASK-4** | The question names the button or key and the app, and shows the exact words with hidden characters made visible. Key names such as “Page Up” and “Page Down” keep both words, including after a modifier. The question never shows the AI’s own description of its plan. |
 | **ASK-5** | Saying “Allow” counts only if it’s the whole sentence and was said after the question appeared. It’s always recognized on your computer, and never sent to an AI. |
 | **ASK-5a** | The question’s voice indicator measures only the current microphone block. Only complete 20 ms blocks count toward the quiet period before a spoken answer. Closing the question discards late answers. |
-| **ASK-6** | Paying, deleting, running a command and clicking something Opensky can’t read need a click or the keys. A video playing on your computer could say “Allow” too. |
+| **ASK-6** | Paying, deleting, running a command, accepting terms, opening a typed address that carries data and clicking something Opensky can’t read need a click or the keys. A video playing on your computer could say “Allow” too. |
 | **ASK-7** | Saying no is easier than saying yes. “No”, “Stop”, “Cancel” and the words on the other button all work. |
-| **ASK-8** | The effect the AI declares for a step can add a question. It can’t take away one that Opensky has its own reason for. Changing the order of modifier keys or repeating one can’t skip a question. |
+| **ASK-8** | The effect the AI declares for a step can add a question. It can’t take away one that Opensky has its own reason for. Changing the order of modifier keys or repeating one can’t skip a question. Neither can another key that means Return in a terminal, or a Return at the end of the text. Where no button’s name can be read, as on Wayland or on X11 without its Python packages, every click that nothing names asks. |
 | **ASK-9** | A click in the first 400 milliseconds is ignored, because it was probably meant for something else. Long text has to be scrolled to the end first. |
 | **ASK-10** | After “Allow”, Opensky checks the app and the target once more. For typing and keys, the target is the box that gets them. If they changed, it doesn’t act. Something moving elsewhere on the screen doesn’t count. On a Mac, a click on “Allow” brings Opensky forward, so it first gives the keyboard back to the app you were in. |
 | **ASK-11** | Clicking a number always asks, and so do the sensitive steps of a workflow, even with **Never**. |
@@ -1083,7 +1088,8 @@ There are four different things here, and it helps to keep them apart.
 | Separate browser window | The site you opened | HTTPS requests and what you enter on that site. A later screen share can show this window. |
 | The private AI on this computer | Nobody | |
 | ChatGPT | OpenAI | Your words and pictures of your screen. Your voice only if local transcription is off and the model accepts audio |
-| An API key | That company, and for OpenRouter, Vercel and TrustedRouter also the company behind the model | Your words, the recent conversation and pictures of your screen |
+| An API key | That company, and for OpenRouter, Vercel and TrustedRouter also the company behind the model | Your words, the recent conversation and pictures of your screen. On its free plan, Google may use them to improve its products. NVIDIA may record them |
+| Langfuse, only if you set both of its keys | Langfuse | Which kinds of action ran, how long they took and whether they worked. Your words and the answers only with `LANGFUSE_CAPTURE_TEXT=true`. Never pictures, sound or keys |
 | A live conversation | That company, and for OpenRouter also Google | Your voice and your screen, until you stop |
 | Your own server | That server | Your words, the recent conversation and pictures of your screen |
 | Downloads during setup | Hugging Face or npm | Your IP address |
@@ -1098,19 +1104,22 @@ Opensky keeps these in its own folder.
 | `workflows.json` | Your workflows, as plain text |
 | `models/` | The private AI, if you downloaded it |
 | `connector/` | Codex and its desktop tool host for ChatGPT. If an older copy lacks the host, choose ChatGPT in setup to add it from the verified package. |
+| `.env` | Only if you make it. Keys and a few settings, as plain text |
+| `hosts.log` | When Buddy contacted which server, and what it refused. Never a path, a key or content |
 | `gnome-session` | A token for the screen and remote control you let GNOME remember |
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
-| **DATA-1** | Opensky doesn’t collect anything about how you use it. |
+| **DATA-1** | Opensky doesn’t collect anything about how you use it. Only if you set your own Langfuse keys does it send reports, and then only to your Langfuse account. |
 | **DATA-2** | Saved keys stay in the main part of the app. Its windows can’t read them back, and apps that Opensky opens don’t get them. |
 | **DATA-3** | A new place that data goes to, a new permission or a new saved value is explained in SECURITY.md in the same change. |
 | **DATA-4** | The speech and AI programs inside the app only listen on your own computer, at a secret address. |
-| **DATA-5** | Opensky’s windows can’t open other pages, and have no more access than they need. |
+| **DATA-5** | Opensky’s windows can’t open other pages, and have no more access than they need. Only the bar can use the microphone or see the screen, and none can use the camera. |
+| **DATA-6** | Buddy itself contacts only the AI in use, Langfuse if it’s on, and this computer. Each exception lasts as long as its one job. [The full list](SECURITY.md#the-network-lock) also says what this can’t see: Codex, and apps that the AI controls for you. |
 
-**Code and tests.** [providers.js](app/providers.js), [preload.js](app/preload.js), [setup-preload.js](app/setup-preload.js), [menu-preload.js](app/menu-preload.js) and [review-preload.js](app/controls/review-preload.js). Tests: [preload](test/preload.test.js), [provider environment](test/provider-environment.test.js), [Codex environment](test/codex-environment.test.js).
+**Code and tests.** [providers.js](app/providers.js), [preload.js](app/preload.js), [setup-preload.js](app/setup-preload.js), [menu-preload.js](app/menu-preload.js) and [review-preload.js](app/controls/review-preload.js). The lock is in [network-lock.js](app/network-lock.js), `.env` in [env-file.js](app/env-file.js) and Langfuse in [tracing.js](app/tracing.js). Tests: [network lock](test/network-lock.test.js), [.env file](test/env-file.test.js), [tracing](test/tracing.test.js), [how they start](test/main-privacy.test.js), [preload](test/preload.test.js), [provider environment](test/provider-environment.test.js), [Codex environment](test/codex-environment.test.js).
 
 ## Windows, Mac and Linux
 
