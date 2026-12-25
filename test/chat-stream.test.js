@@ -438,3 +438,66 @@ for (const Provider of [OpenRouter, Vercel]) {
     },
   );
 }
+
+test("Google may end a tool call with stop and leave out its number or ID", async () => {
+  const google = { google: true };
+  const read = (data, options) =>
+    readMessage(response(data), undefined, undefined, "Google", null, options);
+  const { index: _index, ...call } = tool(args);
+  const stop = delta({}, "stop");
+  const one = delta(calls(call));
+  assert.deepEqual((await read(one + stop, google)).tool_calls, [call]);
+  assert.deepEqual((await read(one + finish, google)).tool_calls, [call]);
+  // Other services still have to say that they called a tool.
+  await assert.rejects(read(one + stop), /Unsupported tool request/);
+  // Anything but a finished reply is refused.
+  for (const reason of ["length", "content_filter", "error"])
+    await assert.rejects(
+      read(one + delta({}, reason), google),
+      /Unsupported tool request/,
+    );
+  // Several calls that all say they are number 0, or have no number.
+  const second = { ...call, id: "call-2" };
+  for (const index of [{ index: 0 }, {}])
+    assert.deepEqual(
+      (
+        await read(
+          delta(calls({ ...call, ...index })) +
+            delta(calls({ ...second, ...index })) +
+            stop,
+          google,
+        )
+      ).tool_calls,
+      [call, second],
+    );
+  // The rest of a call that comes in pieces.
+  const piece = (more) => delta(calls({ ...more }));
+  assert.deepEqual(
+    (
+      await read(
+        piece({
+          ...call,
+          function: { name: "desktop", arguments: args.slice(0, 8) },
+        }) +
+          piece({ function: { arguments: args.slice(8) } }) +
+          stop,
+        google,
+      )
+    ).tool_calls,
+    [call],
+  );
+  for (const id of ["", undefined]) {
+    const { tool_calls: named } = await read(
+      piece({ ...call, id }) + stop,
+      google,
+    );
+    assert.equal(named.length, 1);
+    assert.match(named[0].id, /^call-/);
+  }
+  await assert.rejects(
+    read(
+      piece({ ...call, function: { name: "desktop", arguments: "{" } }) + stop,
+      google,
+    ),
+  );
+});

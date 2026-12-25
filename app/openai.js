@@ -1,5 +1,5 @@
 const { WhisperGateway } = require("./vercel");
-const { events, tokens } = require("./chat-stream");
+const { events, readMessage, tokens } = require("./chat-stream");
 const { desktopTool } = require("./zoom");
 
 // OpenAI's current models only call tools through the Responses API. The rest
@@ -109,6 +109,9 @@ class Google extends WhisperGateway {
     "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
   options() {
     return { reasoning_effort: "low" };
+  }
+  read(...args) {
+    return readMessage(...args, { google: true });
   }
 }
 module.exports = { OpenAI, Google, input, readResponse };

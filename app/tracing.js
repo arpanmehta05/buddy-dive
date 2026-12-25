@@ -181,6 +181,8 @@ function createTracing(config = {}, options = {}) {
     timeout = 5000,
     // A little longer than chat-stream.js waits for a late token count.
     usageWait = 1500,
+    // Says in the terminal whether Langfuse takes the data. Never a key.
+    log = () => {},
   } = options;
   const captureText = config.captureText === true;
   const endpoint = url.href.replace(/\/+$/, "") + "/api/public/otel/v1/traces";
@@ -198,6 +200,12 @@ function createTracing(config = {}, options = {}) {
   let active = null,
     owner = null,
     sending = null;
+
+  // Only when the answer changes, so it never fills the terminal.
+  let said;
+  const report = (line) => {
+    if (line !== said) quietly(() => log((said = line)));
+  };
 
   // Nothing here may ever reach the request that is being traced.
   const quietly = (work) => {
@@ -278,6 +286,7 @@ function createTracing(config = {}, options = {}) {
     const late = new Promise((resolve) => {
       timer = setTimeout(() => {
         controller.abort();
+        report("Langfuse didn’t answer in time.");
         resolve();
       }, timeout);
       timer.unref?.();
@@ -297,13 +306,23 @@ function createTracing(config = {}, options = {}) {
           ],
         }),
       });
-      // Not waited for. The answer doesn't matter.
+      report(answer(response?.status));
+      // Not waited for.
       Promise.resolve(response?.body?.cancel?.()).catch(() => {});
-    })().catch(() => {});
+    })().catch(() => {
+      if (!controller.signal.aborted)
+        report("Langfuse couldn’t be reached at " + url.hostname + ".");
+    });
     await Promise.race([sent, late]);
     clearTimeout(timer);
   }
 
+  const answer = (status) =>
+    status >= 200 && status < 300
+      ? "Langfuse received your request."
+      : status === 401 || status === 403
+        ? `Langfuse refused your keys at ${url.hostname}. Check both keys, and that LANGFUSE_BASE_URL is your region. The United States is https://us.cloud.langfuse.com.`
+        : "Langfuse answered with an error: " + (Number(status) || "unknown");
   const attribute = (key, value) => ({
     key,
     value: { stringValue: String(value) },

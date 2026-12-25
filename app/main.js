@@ -255,7 +255,15 @@ const providerEnv = {
   ]),
   ...takeProviderEnvironment(process.env),
 };
-const tracing = createTracing(tracingConfig(providerEnv));
+const tracing = createTracing(tracingConfig(providerEnv), {
+  log: (line) => console.log(line),
+});
+if (!app.isPackaged)
+  console.log(
+    tracing.enabled
+      ? "Langfuse is on: " + tracing.hostname
+      : "Langfuse is off: " + tracing.reason,
+  );
 lock.logTo(path.join(app.getPath("userData"), "hosts.log"));
 // Only the AI in use may be reached, and Langfuse if somebody turned it on.
 lock.follow(() =>

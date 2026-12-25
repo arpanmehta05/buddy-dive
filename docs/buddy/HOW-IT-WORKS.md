@@ -155,6 +155,8 @@ Buddy then sends the model name, the time taken, whether it worked, which kinds 
 
 If Langfuse is down, Buddy works as usual.
 
+**To check that it works,** look at the terminal where you ran `npm start`. It says "Langfuse is on" when Buddy starts, and "Langfuse received your request" after your first request to the AI. If not, it says why. Simple commands such as "scroll down" never go to the AI, so they are not in Langfuse.
+
 ## Where your files are
 
 | | Folder |

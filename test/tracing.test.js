@@ -697,3 +697,32 @@ test("token counts are only asked for when the option is on", async () => {
     );
   }
 });
+
+test("the terminal says once whether Langfuse took the data, without a key", async () => {
+  const lines = [];
+  let answer = () => new Response("private", { status: 401 });
+  const { tracing } = setup(
+    {},
+    { fetch: async () => answer(), log: (line) => lines.push(line) },
+  );
+  const bot = new Google("", tracing.wrap(calls()), async () =>
+    sse(chunk({ content: "Hi" }, "stop", { usage })),
+  );
+  const ask = async () => {
+    await bot.ask("Hello");
+    await wait(20);
+  };
+  await ask();
+  await ask();
+  answer = () => {
+    throw Error("private");
+  };
+  await ask();
+  answer = () => new Response("{}");
+  await ask();
+  assert.equal(lines.length, 3);
+  assert.match(lines[0], /refused your keys at cloud\.langfuse\.com/);
+  assert.match(lines[1], /couldn’t be reached/);
+  assert.match(lines[2], /received/);
+  assert.doesNotMatch(lines.join(), /private|lf-synthetic|Hello/);
+});

@@ -1,3 +1,4 @@
+const { randomUUID } = require("node:crypto");
 const maxBytes = 1024 * 1024;
 
 class IncompleteResponseError extends Error {}
@@ -116,6 +117,20 @@ async function readUsage(stream, stop, last, onUsage) {
   onUsage(found || last);
 }
 
+// Google leaves out a call's number, repeats number 0 for every call, or leaves
+// out the ID. A new ID always means a new call there.
+function googlePart(calls, part) {
+  if (!object(part)) return part;
+  const { id } = part;
+  const last = calls.at(-1);
+  const named = typeof id === "string" && id !== "";
+  const known = named ? calls.findIndex((call) => call.id === id) : -1;
+  if (known >= 0) return { ...part, index: known };
+  const starts = !last || named || !!part.function?.name;
+  if (!starts) return { ...part, id: null, index: calls.length - 1 };
+  return { ...part, id: id || "call-" + randomUUID(), index: calls.length };
+}
+
 // A reply can hold several calls. Each piece names the call it belongs to.
 function appendTool(calls, part) {
   const index = part?.index ?? 0;
@@ -193,6 +208,8 @@ async function readMessage(
   onText,
   label = "the model",
   onUsage,
+  // Google ends a reply that calls a tool with "stop".
+  { google = false } = {},
 ) {
   const type = response.headers?.get?.("content-type") ?? "";
   if (!/^\s*text\/event-stream\s*(?:;|$)/i.test(type)) {
@@ -271,7 +288,8 @@ async function readMessage(
     if (delta.tool_calls != null) {
       if (!Array.isArray(delta.tool_calls))
         throw Error("Unsupported tool request.");
-      for (const part of delta.tool_calls) appendTool(calls, part);
+      for (const part of delta.tool_calls)
+        appendTool(calls, google ? googlePart(calls, part) : part);
     }
     if (delta.content) onText?.(message.content);
     signal?.throwIfAborted();
@@ -281,7 +299,10 @@ async function readMessage(
     if (choice.finish_reason == null) continue;
     if (calls.length) {
       if (
-        choice.finish_reason !== "tool_calls" ||
+        !(
+          choice.finish_reason === "tool_calls" ||
+          (google && choice.finish_reason === "stop")
+        ) ||
         calls.some(
           (call) =>
             !call.id.trim() ||
