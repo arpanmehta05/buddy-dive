@@ -320,8 +320,10 @@ class LocalVision {
           return;
         }
       }
-      if (audio && this.point && (await this.point(text))) {
-        if (!signal.aborted) this.done("Marked");
+      const pointed = audio && this.point && (await this.point(text));
+      if (pointed) {
+        if (!signal.aborted)
+          this.done(pointed === "clicked" ? "Done" : "Marked");
         return;
       }
       if (signal.aborted) return;

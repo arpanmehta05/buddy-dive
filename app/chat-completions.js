@@ -88,7 +88,7 @@ const interrupted =
 // many tokens it used. It gets no text, picture or raw error, and nothing it
 // does can change the request.
 const unobserved = { usage: undefined, end() {} };
-function observeCall(report, call) {
+function observeCall(report, call, model) {
   if (typeof report !== "function") return unobserved;
   const started = performance.now();
   let counted = false,
@@ -100,7 +100,7 @@ function observeCall(report, call) {
       // Watching a request must never break it.
     }
   };
-  tell({ phase: "start" });
+  tell({ phase: "start", model });
   return {
     // Can come after the end, because the reply doesn't wait for it.
     usage: (tokens) => {
@@ -189,8 +189,10 @@ class ChatCompletions {
           this.done(result || "Done · " + text);
           return;
         }
-        if (this.point && (await this.point(text))) {
-          if (!turn.signal.aborted) this.done("Marked");
+        const pointed = this.point && (await this.point(text));
+        if (pointed) {
+          if (!turn.signal.aborted)
+            this.done(pointed === "clicked" ? "Done" : "Marked");
           return;
         }
         if (turn.signal.aborted) return;
@@ -241,13 +243,13 @@ class ChatCompletions {
           turn.signal,
           AbortSignal.timeout(90000),
         ]);
-        const body = JSON.stringify(this.payload(messages, dialogue));
-        const { busyWaits = [] } = this.constructor;
+        const { busyWaits = [], spares = [] } = this.constructor;
+        const used = new Set();
         let res;
         // A busy service didn't look at the request, so the same one can go
         // again. This never repeats a click or typing.
-        for (let tries = 0; ; tries++) {
-          call = observeCall(this.modelCall, ++this.calls);
+        for (let tries = 0; ;) {
+          call = observeCall(this.modelCall, ++this.calls, this.model);
           res = await this.request(endpoint, {
             method: "POST",
             redirect: "error",
@@ -257,15 +259,26 @@ class ChatCompletions {
               "Content-Type": "application/json",
               ...this.constructor.headers,
             },
-            body,
+            body: JSON.stringify(this.payload(messages, dialogue)),
           }).catch((e) => {
             call.end(over(), problemOf(e, "network"));
             throw Error(this.failure(e));
           });
-          if (res.status !== 503 || tries >= busyWaits.length) break;
+          const busy = res.status === 503;
+          used.add(this.model);
+          // A model that is full or used up for today. Another one of the same
+          // service can go on at once, and stays for this conversation.
+          const spare =
+            (busy || res.status === 429) &&
+            spares.find((model) => !used.has(model));
+          if (!spare && (!busy || tries >= busyWaits.length)) break;
           call.end(over(), { error: "http", http: res.status });
           await res.body?.cancel().catch(() => {});
-          await delay(busyWaits[tries], undefined, { signal: requestSignal });
+          if (spare) this.model = spare;
+          else
+            await delay(busyWaits[tries++], undefined, {
+              signal: requestSignal,
+            });
         }
         if (!res.ok) {
           call.end(over(), { error: "http", http: res.status });

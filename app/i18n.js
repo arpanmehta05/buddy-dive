@@ -58,6 +58,8 @@ const korean = {
     "중지할 때까지 음성과 활성 창이 있는 화면이 {service}에 전송됩니다. 요금이 부과될 수 있습니다.",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "중지할 때까지 음성과 화면이 {service}(으)로 전송됩니다. 요금이 발생할 수 있습니다.",
+  "Slower. The free plan stops after a few requests a day.":
+    "더 느립니다. 무료 요금제는 하루에 몇 번만 요청할 수 있습니다.",
   "Free. Google may use your screen and text to improve its products.":
     "무료입니다. Google이 화면과 텍스트를 제품 개선에 사용할 수 있습니다.",
   "Free to try. NVIDIA may record your screen and text to improve its products.":
@@ -944,6 +946,8 @@ const simplifiedChinese = {
     "在你停止前，语音和活动窗口所在的屏幕会发送给 {service}。这可能会产生费用。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "在你停止之前，声音和屏幕会持续发送给 {service}。可能会产生费用。",
+  "Slower. The free plan stops after a few requests a day.":
+    "速度较慢。免费方案每天只能请求几次。",
   "Free. Google may use your screen and text to improve its products.":
     "免费。Google 可能会用你的屏幕画面和文字改进其产品。",
   "Free to try. NVIDIA may record your screen and text to improve its products.":
@@ -1829,6 +1833,8 @@ const traditionalChinese = {
     "在你停止前，語音和使用中視窗所在的螢幕會傳送給 {service}。這可能會產生費用。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "在你停止之前，聲音和螢幕會持續傳送給 {service}。可能會產生費用。",
+  "Slower. The free plan stops after a few requests a day.":
+    "速度較慢。免費方案每天只能請求幾次。",
   "Free. Google may use your screen and text to improve its products.":
     "免費。Google 可能會用你的螢幕畫面和文字改進其產品。",
   "Free to try. NVIDIA may record your screen and text to improve its products.":

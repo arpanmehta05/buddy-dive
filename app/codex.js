@@ -414,8 +414,10 @@ class Subscription {
         this.shortcuts.completed(step);
         return this.done(result || "Done · " + text);
       }
-      if (this.point && (await this.point(text))) {
-        if (!this.closed && g === this.generation) this.done("Marked");
+      const pointed = this.point && (await this.point(text));
+      if (pointed) {
+        if (!this.closed && g === this.generation)
+          this.done(pointed === "clicked" ? "Done" : "Marked");
         return;
       }
       if (this.closed || g !== this.generation) return;

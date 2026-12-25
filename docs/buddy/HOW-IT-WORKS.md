@@ -20,7 +20,7 @@ Buddy is based on [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal 
 
 | | Google Gemini | NVIDIA |
 | --- | --- | --- |
-| Model | `gemini-4-hydrogen` | `nvidia/nemotron-3.5-super-vl-120b-a12b` |
+| Model | `gemini-3.5-flash-lite` | `nvidia/nemotron-3.5-super-vl-120b-a12b` |
 | Get a key | <https://aistudio.google.com/apikey> | <https://build.nvidia.com> |
 | Cost | Reported to have a free plan with limits. Google's own page could not be opened during the build, so check it | NVIDIA's page lists a free trial, up to 40 requests a minute |
 | What they do with your data | On the free plan, Google may use it to improve its products | NVIDIA records it, and asks you not to send personal information |

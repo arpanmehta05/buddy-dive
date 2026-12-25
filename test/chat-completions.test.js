@@ -565,9 +565,10 @@ test("a busy Google is asked again a few times, and Stop ends the wait", async (
   const { Google } = require("../app/openai");
   const { Nvidia } = require("../app/nvidia");
   assert.deepEqual(Nvidia.busyWaits, Google.busyWaits);
-  const setup = (waits, reply) => {
+  const setup = (waits, reply, spares = []) => {
     class Quick extends Google {
       static busyWaits = waits;
+      static spares = spares;
     }
     const log = { sent: [], done: [], errors: [], acted: 0 };
     const callbacks = {
@@ -618,4 +619,29 @@ test("a busy Google is asked again a few times, and Stop ends the wait", async (
   assert.equal(stopped.sent.length, 1);
   assert.deepEqual([stopped.errors, stopped.done], [[], []]);
   assert.equal(recovered.acted + full.acted + stopped.acted, 0);
+
+  // A model that is busy or used up hands over at once, and only to Google's own.
+  const used = (sent) => sent.map((body) => JSON.parse(body).model);
+  for (const status of [429, 503]) {
+    const moved = setup(
+      [60_000],
+      (n) => (n < 3 ? new Response("", { status }) : answer()),
+      Google.spares,
+    );
+    await moved.client.ask("Hi");
+    assert.deepEqual(moved.done, ["Hello"]);
+    assert.deepEqual(used(moved.sent), ["gemini-4-hydrogen", ...Google.spares]);
+    // The next request starts with the one that works.
+    await moved.client.ask("Again");
+    assert.equal(used(moved.sent).at(-1), Google.spares[1]);
+    assert.equal(moved.sent.length, 4);
+  }
+  const spent = setup(
+    [60_000],
+    () => new Response("", { status: 429 }),
+    Google.spares,
+  );
+  await spent.client.ask("Hi");
+  assert.equal(spent.sent.length, 3);
+  assert.equal(spent.errors.length, 1);
 });

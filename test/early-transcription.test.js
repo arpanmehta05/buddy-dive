@@ -977,3 +977,24 @@ test("a pending local task survives a learned hum until the Stop fixture starts"
   assert.deepEqual(actions, []);
   client.close();
 });
+
+test("a click that sounds finished goes after 0.9 seconds, half of one waits", async () => {
+  for (const [words, blocks] of [
+    ["Click the second profile.", 45],
+    ["Click the second", 60],
+    ["Open the sample document", 60],
+  ]) {
+    const { client, input } = setup(Vercel, () => words);
+    const heard = [];
+    client.workflow = async (text) => void heard.push(text);
+    input(13);
+    await tick();
+    input(blocks - 14);
+    await tick();
+    assert.deepEqual(heard, [], words);
+    input(1);
+    await tick();
+    assert.equal(heard.length, 1, words);
+    client.close();
+  }
+});

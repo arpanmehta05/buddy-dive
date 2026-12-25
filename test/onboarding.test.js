@@ -25,7 +25,7 @@ test("Gemini 4 defaults respect explicit model choices and provider credentials"
   assert.equal(availableKey({}, {}), undefined);
   assert.equal(availableKey({ geminiSecret: "saved" }, {}), "google");
   const models = modelSettings({}, {});
-  assert.equal(models.google, "gemini-4-hydrogen");
+  assert.equal(models.google, "gemini-3.5-flash-lite");
   assert.equal(models.gemini, "gemini-4-live");
   assert.equal(models.vercel, "openai/gpt-6.1-terra");
   assert.equal(models.openrouter, "openai/gpt-6.1-terra");
@@ -402,4 +402,29 @@ test("builds from source never share an ID with the installed app", () => {
   const id = /--config\.appId=(\S+)/.exec(scripts.pack)?.[1];
   assert(id && id !== build.appId);
   assert(!scripts.dist.includes("appId"));
+});
+
+test("the slow Google default moves to the quick one once, with button names", () => {
+  const { quicken, sharesNames } = require("../app/providers");
+  const old = {
+    provider: "google",
+    models: { google: "gemini-4-hydrogen", openai: "kept" },
+    shareControls: false,
+  };
+  const moved = quicken(old);
+  assert.deepEqual(moved.models, {
+    google: "gemini-3.5-flash-lite",
+    openai: "kept",
+  });
+  assert.equal(moved.shareControls, true);
+  assert.equal(old.shareControls, false);
+  // Choosing it again, or turning names off, stays.
+  const back = { ...moved, models: old.models, shareControls: false };
+  assert.equal(quicken(back), back);
+  // Another service keeps its own setting.
+  const other = quicken({ ...old, provider: "openai" });
+  assert.equal(other.shareControls, false);
+  assert.equal(sharesNames({}, "google"), true);
+  assert.equal(sharesNames({}, "openai"), false);
+  assert.equal(sharesNames({ shareControls: false }, "google"), false);
 });

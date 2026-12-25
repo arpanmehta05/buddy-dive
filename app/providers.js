@@ -14,6 +14,20 @@ const askLess = (config) =>
   config.reviewMode === "all" && config.asksLess === undefined
     ? { ...config, reviewMode: "matters", asksLess: false }
     : config;
+// Google's free plan gives the earlier default 20 requests a day, and it often
+// needs several seconds. Move people who have it to the quick one, once.
+// Whoever picks it again after that keeps it.
+const quicken = (config) => {
+  if (config.quickGoogle) return config;
+  const next = { ...config, quickGoogle: true };
+  if (config.models?.google !== "gemini-4-hydrogen") return next;
+  next.models = { ...config.models, google: defaults.google };
+  if (config.provider === "google") next.shareControls = true;
+  return next;
+};
+// The quick Google model needs the names of buttons to hit small ones. Google
+// already gets the picture that shows them. Settings can turn this off.
+const sharesNames = (config, id) => config.shareControls ?? id === "google";
 // Opening the bar starts listening, unless someone turned that off. A live
 // conversation sends sound and the screen away, so there it waits for a yes.
 const listensOnOpen = (config, { voiceHere, direct }) =>
@@ -110,7 +124,7 @@ const liveModels = {
 };
 const defaults = {
   openai: "gpt-6.1-terra",
-  google: "gemini-4-hydrogen",
+  google: "gemini-3.5-flash-lite",
   api: "gpt-realtime-2.1",
   vercel: "openai/gpt-6.1-terra",
   deepseek: "deepseek-flash",
@@ -385,5 +399,7 @@ module.exports = {
   reviewModes,
   reviewLevel,
   askLess,
+  quicken,
+  sharesNames,
   listensOnOpen,
 };

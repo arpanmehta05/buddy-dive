@@ -404,7 +404,7 @@ The verifier runs `npm run check` on Node 24 and smoke as the non-root user, rep
 ## 11. Decisions (coordinator)
 
 1. **Langfuse auth:** Basic `LANGFUSE_PUBLIC_KEY:LANGFUSE_SECRET_KEY`, as the brief asks. `LANGFUSE_PROJECT_ID` is optional; when set, it is sent as `langfuse-project-id`. `LANGFUSE_BASE_URL` (or `LANGFUSE_HOST`) picks the region, default `https://cloud.langfuse.com`.
-2. **A lone `GEMINI_API_KEY` starts on provider `google` with `gemini-4-hydrogen`**, not on Gemini Live. Speech is transcribed on the computer and no audio is sent. Live stays selectable. `defaults.google` becomes `gemini-4-hydrogen`.
+2. **A lone `GEMINI_API_KEY` starts on provider `google` with `gemini-4-hydrogen`**, not on Gemini Live. Speech is transcribed on the computer and no audio is sent. Live stays selectable. `defaults.google` becomes `gemini-4-hydrogen`. Since 25 December 2026 it is `gemini-3.5-flash-lite`, because Hydrogen allowed 20 free requests a day and took 2.5 to 18 seconds per answer in our measurements.
 3. **NVIDIA is a dedicated provider `nvidia`** using `NVIDIA_API_KEY`, streaming, with `reasoning_effort: "low"`. It must have its own `checks` entry.
 4. **Network lock is strict by default.** Allowed: the chosen provider's host, Langfuse when tracing is on, and loopback. Narrow exceptions, all documented:
    - a provider being connected is allowed only during its key check;

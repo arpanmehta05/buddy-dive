@@ -15,4 +15,19 @@ function complete(text, shortcuts, language) {
     (navigation(step) || !/^press\b/.test(spoken(text)))
   );
 }
-module.exports = { complete };
+// Whether a click sounds finished, so it can go after 0.9 seconds. “Click the
+// second” doesn't. People think longer before the name of a file or an app, so
+// everything else keeps the full pause.
+const open =
+  /^(?:and|or|then|the|a|an|to|of|in|on|at|for|with|from|by|into|my|your|his|her|their|our|is|are|if|but|so|as|first|second|third|fourth|fifth|last|next|new|named|called|saying|um|uh)$/;
+function soundsWhole(text) {
+  const words = spoken(text).replace(/[,;]/g, " ").trim().split(/\s+/);
+  return (
+    /^(?:click|tap|select)$/.test(words[0]) &&
+    words.length >= 2 &&
+    words.length <= 9 &&
+    !/[,…-]$/.test(text.trim()) &&
+    !open.test(words.at(-1))
+  );
+}
+module.exports = { complete, soundsWhole };

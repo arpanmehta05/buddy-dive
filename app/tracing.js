@@ -506,6 +506,8 @@ function createTracing(config = {}, options = {}) {
       const trace = mine(client);
       if (!trace || trace.calls.size >= maxSpans) return;
       trace.owner = client;
+      // It can change when the service is busy.
+      if (typeof event.model === "string") client.model = event.model;
       const call = { trace, start: now() };
       trace.calls.set(number, call);
       client.calls.set(number, call);
