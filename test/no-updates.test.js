@@ -55,11 +55,11 @@ test("a saved choice to update automatically can’t be set again", () => {
 });
 
 test("Buddy has its own name, app ID and files", () => {
-  assert.equal(manifest.name, "buddy-dove");
+  assert.equal(manifest.name, "buddy-dive");
   assert.equal(manifest.productName, "Buddy");
   assert.equal(lock.name, manifest.name);
   assert.equal(lock.packages[""].name, manifest.name);
-  assert.equal(manifest.build.appId, "app.buddydove.desktop");
+  assert.equal(manifest.build.appId, "app.buddydive.desktop");
   assert.equal(manifest.build.linux.executableName, "buddy");
   for (const name of [
     manifest.build.artifactName,

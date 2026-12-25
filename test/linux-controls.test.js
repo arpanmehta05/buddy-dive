@@ -277,7 +277,7 @@ test(
     // Buddy never acts on its own windows, nor on those of an Opensky that runs
     // beside it. Another app can have "buddy" in its name.
     scene = "normal";
-    for (const own of ["Buddy", "buddy", "Buddy Dev", "buddy-dove", "Opensky"])
+    for (const own of ["Buddy", "buddy", "Buddy Dev", "buddy-dive", "Opensky"])
       for (names of [{ APP_NAME: own }, { WM_CLASS: "demo|" + own }])
         assert.equal(await driver.focus(), null, JSON.stringify(names));
     for (const other of ["Buddy List", "MyBuddy", "budgie"])

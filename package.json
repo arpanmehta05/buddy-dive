@@ -1,5 +1,5 @@
 {
-  "name": "buddy-dove",
+  "name": "buddy-dive",
   "productName": "Buddy",
   "version": "0.9.13",
   "private": true,
@@ -10,7 +10,7 @@
     "start": "node scripts/start.js",
     "cli": "node bin/opensky-cli.js",
     "test": "node --test",
-    "pack": "npm run servers && electron-builder --dir --config.appId=app.buddydove.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Buddy Dev\"",
+    "pack": "npm run servers && electron-builder --dir --config.appId=app.buddydive.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Buddy Dev\"",
     "dist": "npm run servers && electron-builder",
     "servers": "node scripts/whisper.js && node scripts/llama.js && node scripts/windows-helper.js",
     "servers:arm64": "node scripts/whisper.js --arm64 && node scripts/llama.js --arm64",
@@ -43,7 +43,7 @@
     "costs": "node scripts/costs.js"
   },
   "build": {
-    "appId": "app.buddydove.desktop",
+    "appId": "app.buddydive.desktop",
     "files": [
       "app/**",
       "assets/**",

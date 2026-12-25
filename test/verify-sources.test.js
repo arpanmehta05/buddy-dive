@@ -25,7 +25,7 @@ async function fixture(t, extra) {
   fs.writeFileSync(
     join(project, "package.json"),
     JSON.stringify({
-      name: "buddy-dove",
+      name: "buddy-dive",
       main: "app/main.js",
       version: "1.2.3",
     }),
@@ -80,7 +80,7 @@ test("packaging verifies external resources against the build inputs", async (t)
 test("the downloaded app must match the release tag and reviewed entry point", async (t) => {
   const { archive } = await fixture(t);
   const manifest = {
-    name: "buddy-dove",
+    name: "buddy-dive",
     main: "app/main.js",
     version: "1.2.3",
   };

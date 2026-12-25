@@ -66,7 +66,7 @@ func verify() throws {
     let roots = [temp, env["TMPDIR"]].compactMap { $0 }.filter { $0.count > 1 && $0.hasPrefix("/") }
     guard roots.contains(where: { app.path.hasPrefix(URL(fileURLWithPath: $0).resolvingSymlinksInPath().path + "/") }),
           app.lastPathComponent == "Buddy.app", let bundle = Bundle(url: app),
-          bundle.bundleIdentifier == "app.buddydove.desktop", bundle.executableURL?.path == executable.path,
+          bundle.bundleIdentifier == "app.buddydive.desktop", bundle.executableURL?.path == executable.path,
           executable.resolvingSymlinksInPath().path == executable.path,
           let version = bundle.infoDictionary?["CFBundleShortVersionString"] as? String,
           tag == "v" + version else { throw Failure(message: "Expected the verified release bundle for this tag.") }

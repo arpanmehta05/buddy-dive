@@ -44,7 +44,7 @@ def ours(name):
     # Buddy itself, and an Opensky that runs beside it. Other apps can have
     # "buddy" in their name, so that one has to match in full.
     name = name.casefold()
-    return 'opensky' in name or re.fullmatch(r'buddy(?:-dove|[ -]dev)?', name) is not None
+    return 'opensky' in name or re.fullmatch(r'buddy(?:-dive|[ -]dev)?', name) is not None
 
 def focused():
     wid = xproperty(root, '_NET_ACTIVE_WINDOW', Xatom.WINDOW)

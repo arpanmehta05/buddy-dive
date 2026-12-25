@@ -270,7 +270,7 @@ Largest files: `i18n.js` (322 lines), `PRODUCT.md` (170), `SECURITY.md` (83), `R
 | Model prompts | `realtime.js:11`, `local-vision.js:128`, `commands.js` tool text |
 | Spoken prefix | `commands.js:137`: add `buddy`, keep `open sky` |
 | CLI text | `headless/approve.js:98`, `headless/target.js:131` |
-| Package | `package.json:2` name to `buddy-dove`, `:3` productName, `:13` pack id and "Opensky Dev", `:46` appId, `:163` executableName, `:176,188,29` artifact names, `NSMicrophoneUsageDescription`; `package-lock.json` name in **two** places |
+| Package | `package.json:2` name to `buddy-dive`, `:3` productName, `:13` pack id and "Opensky Dev", `:46` appId, `:163` executableName, `:176,188,29` artifact names, `NSMicrophoneUsageDescription`; `package-lock.json` name in **two** places |
 | Build checks tied to those | `scripts/verify-package.js`, `check-mac-launch.js:52-54`, `check-mac-release.swift:69`, `verify-mac.sh:9`, `updates.js:108`, `windows-helper.cs:19-20`, `.github/workflows` |
 | Updates | `updates.js:5-7`, `package.json:53-56` publish block: disable or remove |
 
@@ -412,4 +412,4 @@ The verifier runs `npm run check` on Node 24 and smoke as the non-root user, rep
    - the built-in browser window is refused unless `BUDDY_ALLOW_BROWSER=true`;
    - Codex may start only when ChatGPT is the chosen provider. It is a separate program, so the lock cannot see inside it.
 5. **Free model warnings:** choosing either free option shows that the vendor may record or use screenshots and text to improve its products.
-6. **Name:** package `buddy-dove` exactly as the brief says, although the repository is `buddy-dive`. Easy to change later.
+6. **Name:** package `buddy-dive`, confirmed by the owner. The app ID is `app.buddydive.desktop`.
