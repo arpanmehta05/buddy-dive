@@ -2,6 +2,8 @@
 
 # Use a website in a separate window
 
+**This is off in Buddy.** Write `BUDDY_ALLOW_BROWSER=true` in the `.env` file and start Buddy again to use it.
+
 Type `open browser https://example.org/` in the bar to open a fresh Chromium window. Check the address in its title before continuing. The window has its own temporary storage and starts signed out of your usual browser accounts. The shorter command `open browser` still launches your default browser.
 
 Use the final HTTPS address of a site you trust. Only one Opensky browser window can be open. Type `close browser` or close the window before opening another site.

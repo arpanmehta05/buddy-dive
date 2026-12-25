@@ -211,10 +211,10 @@ const pages = {
       ),
       prefs.platform !== "linux" &&
         row(
-          tr("Show Opensky in"),
+          tr("Show Buddy in"),
           "",
           segments(
-            tr("Show Opensky in"),
+            tr("Show Buddy in"),
             [
               ["bar", tr(places[0])],
               ["dock", tr(places[1])],
@@ -358,26 +358,29 @@ const pages = {
   },
   switch() {
     const setup = (step) => () => sky.invoke("openSetup", step).catch(fail);
-    const variable = prefs.credentials.openrouter?.env;
-    const router =
-      variable &&
-      !["openrouter", "routerlive"].includes(prefs.provider) &&
-      opens(
-        "OpenRouter",
+    // Keys from the environment or the .env file. No need to paste them.
+    const ready = [
+      ["Google", "google", "gemini"],
+      ["NVIDIA", "nvidia"],
+      ["OpenRouter", "openrouter", "routerlive"],
+    ].map(([title, id, live]) => {
+      const variable = prefs.credentials[id]?.env;
+      if (!variable || [id, live].includes(prefs.provider)) return;
+      const entry = opens(
+        title,
         tr("Key from {variable}", { variable }),
         quietly(async () => {
-          router.disabled = true;
+          entry.disabled = true;
           try {
-            if (
-              (await connect("openrouter", prefs.models.openrouter)) &&
-              page === "switch"
-            )
+            if ((await connect(id, prefs.models[id])) && page === "switch")
               go("ai");
           } finally {
-            router.disabled = false;
+            entry.disabled = false;
           }
         }),
       );
+      return entry;
+    });
     return [
       opens("ChatGPT", tr("Uses the plan you already have"), setup("chatgpt")),
       opens(
@@ -385,10 +388,10 @@ const pages = {
         tr("Private and free. One 1.9 GB download."),
         setup("local"),
       ),
-      router,
+      ...ready,
       opens(
         tr("API key"),
-        tr("OpenAI, Google, OpenRouter, Vercel and more"),
+        tr("Google, NVIDIA, OpenAI, OpenRouter and more"),
         setup("key"),
       ),
       opens(
@@ -410,7 +413,7 @@ const pages = {
       section("language", tr("Language"), languageName(prefs.language)),
       prefs.voice &&
         toggles(
-          tr("Start listening when Opensky opens"),
+          tr("Start listening when Buddy opens"),
           prefs.hears === "ai" &&
             (followsWindow()
               ? tr(
@@ -497,7 +500,7 @@ const pages = {
           {
             value: "never",
             title: tr("Never"),
-            detail: tr("Opensky acts without checking with you."),
+            detail: tr("Buddy acts without checking with you."),
           },
         ],
         prefs.reviewMode,
@@ -545,14 +548,14 @@ const pages = {
       return [
         tip(
           tr(
-            "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Opensky.",
+            "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Buddy.",
           ),
         ),
       ];
     return [
       caps(prefs.shortcutKeys),
       prefs.shortcutKeys.length
-        ? tip(tr("Opens and hides Opensky from any app."))
+        ? tip(tr("Opens and hides Buddy from any app."))
         : tip(tr("Not set"), "warn"),
       two(btn("sec", tr("Change"), () => recordShortcut())),
     ];
@@ -567,7 +570,7 @@ const pages = {
       section(
         "instructions",
         tr("Instructions"),
-        tr("How Opensky should work with you"),
+        tr("How Buddy should work with you"),
       ),
       prefs.screens?.length > 0 &&
         h(".lab", null, tr("Screen to share until you quit")),
@@ -636,10 +639,10 @@ const pages = {
           prefs.shareControls,
           attempt((on) => set("shareControls", on)),
         ),
-      section("updates", tr("Updates"), ""),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),
       ),
+      tip("Buddy " + prefs.version),
     ];
   },
   commands() {
@@ -694,25 +697,6 @@ const pages = {
       ),
     ];
   },
-  updates() {
-    return [
-      row("Opensky " + prefs.version, prefs.updateProgress, ""),
-      prefs.packaged &&
-        toggles(
-          tr(prefs.updatesItself ? "Update automatically" : "Check every day"),
-          "",
-          prefs.automaticUpdates,
-          attempt((on) => set("automaticUpdates", on)),
-        ),
-      two(
-        btn(
-          "sec",
-          tr("Check now"),
-          quietly(() => sky.invoke("checkUpdates")),
-        ),
-      ),
-    ];
-  },
 };
 const titles = {
   ai: ["Your AI", "main"],
@@ -727,7 +711,6 @@ const titles = {
   more: ["More", "main"],
   commands: ["What you can say", "more"],
   instructions: ["Instructions", "more"],
-  updates: ["Updates", "more"],
 };
 
 let recording;

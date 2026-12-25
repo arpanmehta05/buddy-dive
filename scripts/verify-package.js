@@ -51,6 +51,12 @@ function verifyResources(root, electronPlatformName, cpu, projectDir) {
     throw Error(
       "Unexpected package contents: " + (extra || "missing app/main.js"),
     );
+  // Buddy never updates itself. This file would point it at someone's releases.
+  if (
+    existsSync(join(root, "app-update.yml")) ||
+    entries.some((s) => s.startsWith("/node_modules/electron-updater/"))
+  )
+    throw Error("The package contains an updater.");
   const buildTool = entries.find((s) =>
     /\/node_modules\/(?:@electron\/asar|electron-builder|electron-winstaller|glob)\/package\.json$/.test(
       s,
@@ -122,7 +128,7 @@ function verifyResources(root, electronPlatformName, cpu, projectDir) {
         "Local AI will be slow on Windows for ARM. Run npm run servers:arm64 before a release.",
       );
     for (const [file, machine] of [
-      [join(root, "..", "Opensky.exe"), cpu],
+      [join(root, "..", "Buddy.exe"), cpu],
       [binding, cpu],
       [join(root, "llama", "llama-server.exe"), cpu],
       ...require("../app/whisper")

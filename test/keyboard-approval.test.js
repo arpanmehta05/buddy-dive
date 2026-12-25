@@ -50,6 +50,8 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
         requestSingleInstanceLock: () => false,
         quit() {},
         on() {},
+        getPath: () => "/no/buddy/settings",
+        getAppPath: () => "/no/buddy/source",
       },
       ipcMain,
       globalShortcut: { unregister() {}, isRegistered: () => false },
@@ -76,7 +78,6 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
     "./setup-window": {},
     "./presence": {},
     "./linux": { linux: () => driver },
-    "./updates": { Updates: class {} },
     "node:child_process": {
       execFile(file, args, done) {
         assert.equal(file, "/usr/bin/open");

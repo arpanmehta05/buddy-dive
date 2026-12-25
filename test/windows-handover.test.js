@@ -145,7 +145,13 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
   const bounds = { x: 0, y: 0, width: 1000, height: 1000 };
   const mocks = {
     electron: {
-      app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
+      app: {
+        requestSingleInstanceLock: () => false,
+        quit() {},
+        on() {},
+        getPath: () => "/no/buddy/settings",
+        getAppPath: () => "/no/buddy/source",
+      },
       shell: {
         async openExternal(url) {
           state.opened.push(url);
@@ -209,7 +215,6 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
       ...visibility,
       letGo: (...args) => visibility.letGo(...args, "win32"),
     },
-    "./updates": { Updates: class {} },
     "./codex": {
       Subscription: class {
         async ask(text) {

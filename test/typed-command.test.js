@@ -39,6 +39,8 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       requestSingleInstanceLock: () => false,
       quit() {},
       on() {},
+      getPath: () => "/no/buddy/settings",
+      getAppPath: () => "/no/buddy/source",
     },
     globalShortcut: { isRegistered: () => true, unregister() {} },
     screen: {
@@ -59,7 +61,6 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     },
     systemPreferences: { isTrustedAccessibilityClient: () => true },
   });
-  stub("../app/updates", { Updates: class {} });
   // The fixture uses one unscaled monitor unless it provides native geometry.
   driver.cursorPixels ??= cursor;
   driver.monitorPixels ??= (rect) => rect;
@@ -91,7 +92,10 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     stub("../app/controls/window-mac", options.macSource);
   }
   stub("../app/providers", {
-    takeProviderEnvironment: () => ({}),
+    takeProviderEnvironment: () => ({
+      // The browser window is off unless somebody turned it on.
+      ...(options.browser !== false && { BUDDY_ALLOW_BROWSER: "true" }),
+    }),
     availableKey: () => "chatgpt",
     readKey: () => "",
     modelSettings: () => ({}),

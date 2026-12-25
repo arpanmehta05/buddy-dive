@@ -1,5 +1,7 @@
 # Opensky design
 
+> **This fork’s app is called Buddy.** It’s based on Opensky, so this page still says Opensky. Read it as Buddy. The prototype and the pictures also show the Opensky name.
+
 This is how Opensky looks, reads and behaves, and why. Follow it for anything a person can see or hear. It’s written for people and coding agents alike, and `npm run check` enforces the parts a test can check.
 
 | File | What it’s for |
@@ -209,9 +211,7 @@ Checked in December 2026 against the earlier app and the first version of this p
 | The button says “Allow” | “Allow once” suggests there’s a hidden “always” |
 | Opensky waits 24 seconds, then cancels | Nobody should come back to find something was sent |
 | Practice happens on the real desktop | Dark mode and tidying screenshots are useful, and easy to undo |
-| Opensky never restarts by itself to update | It could be in the middle of something |
-| Updates are on for everyone, after one message that names GitHub | Most people never look for one, and a notification is easy to miss. Nobody should learn later that Opensky contacted someone |
-| A waiting update installs when Opensky quits | Nobody has to do anything, and nothing gets interrupted |
+| Buddy never updates itself or checks for new versions | The only releases to find are Opensky’s, and one of those would replace Buddy |
 
 ## What’s built
 

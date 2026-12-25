@@ -1,6 +1,13 @@
 const { parseArgs } = require("node:util");
 const { createInterface } = require("node:readline");
-const { defaults, takeProviderEnvironment } = require("../providers");
+const { join } = require("node:path");
+const { lock } = require("../network-lock");
+const { readEnvFiles } = require("../env-file");
+const {
+  defaults,
+  destination,
+  takeProviderEnvironment,
+} = require("../providers");
 const { LocalCommands } = require("../commands");
 const { isWorkflow } = require("../workflows");
 const { numberCommand } = require("../controls/numbers");
@@ -29,6 +36,14 @@ const providers = {
     key: "OPENSKY_CUSTOM_API_KEY",
     Client: () => require("../vercel").CustomGateway,
     options: (env) => ({ baseUrl: env.OPENSKY_CUSTOM_BASE_URL }),
+  },
+  google: {
+    env: "GEMINI_API_KEY",
+    Client: () => require("../openai").Google,
+  },
+  nvidia: {
+    env: "NVIDIA_API_KEY",
+    Client: () => require("../nvidia").Nvidia,
   },
   ollama: { Client: () => require("../local-vision") },
   chatgpt: { Client: () => require("../codex").Subscription },
@@ -78,6 +93,7 @@ function parse(argv) {
 function selectProvider(options, env = process.env, table = providers) {
   const id =
     options.provider ??
+    env.BUDDY_PROVIDER ??
     Object.keys(table).find((name) => table[name].env && env[table[name].env]);
   if (!id) {
     const variables = Object.values(table)
@@ -422,6 +438,13 @@ async function main({
   // Read provider settings once, as the app does. Input helpers and launched
   // apps inherit what is left, and none of them needs a key.
   const settings = takeProviderEnvironment(env);
+  // Only the real program reads the project's .env file and locks its network.
+  // A caller with an environment of its own, such as a test, brings everything.
+  if (env === process.env) {
+    lock.install();
+    const file = readEnvFiles([join(__dirname, "../..")]);
+    for (const name in file) settings[name] ??= file[name];
+  }
   let options, provider;
   try {
     options = parse(argv);
@@ -444,6 +467,8 @@ async function main({
     }
     provider = { missing: e };
   }
+  const { id, options: { baseUrl } = {} } = provider;
+  lock.follow(() => [destination(id, { customBaseUrl: baseUrl })]);
   const { approve = terminalApprover() } = deps;
   let session, input;
   try {

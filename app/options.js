@@ -11,7 +11,6 @@ const options = {
   slow: flag,
   shareControls: flag,
   oneWindow: flag,
-  automaticUpdates: flag,
   reviewMode: (value) => ["matters", "all", "never"].includes(value),
   speed: (value) => ["", "priority", "ultrafast"].includes(value),
   pointerMode: (value) => value === pointerMode(value),

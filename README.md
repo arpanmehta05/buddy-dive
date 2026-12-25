@@ -1,3 +1,23 @@
+# Buddy
+
+Buddy is a personal desktop assistant for macOS, Windows and Linux. Tell it what to do by voice or text. It can open apps, point to buttons, click, scroll and type, and it asks before anything that matters.
+
+**Based on [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors, [MIT](LICENSE).** Buddy is a separate app, with its own name, settings folder and app ID. [How Buddy works](docs/buddy/HOW-IT-WORKS.md) explains it.
+
+There are no downloads of Buddy. Run it from this repository with Node.js 24:
+
+```sh
+npm ci --ignore-scripts
+node node_modules/electron/install.js
+npm start
+```
+
+Buddy never updates itself. To get a newer version, update this repository.
+
+---
+
+**Everything below is Opensky’s own README.** Its downloads, badges and automatic updates are Opensky’s. They install Opensky, not Buddy.
+
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/social.png" width="600" alt="Opensky — Your computer, by voice. Open source. Use your ChatGPT plan, your own key or local AI."></a>
 </p>

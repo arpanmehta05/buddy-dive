@@ -125,6 +125,6 @@ For a pre-release check, run the workflow manually from the reviewed release com
 
 To publish updates, attach the final packages and the matching platform metadata (`latest-mac.yml`, `latest-linux.yml` or `latest.yml`) to the same stable `vX.Y.Z` release. Check filenames, sizes and SHA-512 digests against the final files after signing, notarization and stapling. Update the download links in the main and translated READMEs together.
 
-Keep signing credentials out of the repository. For a fork, change the app ID, branding, publisher and update destinations in [package.json](package.json) and [app/updates.js](app/updates.js) before distributing builds.
+Keep signing credentials out of the repository. For a fork, change the app ID, branding and publisher in [package.json](package.json) before distributing builds. Buddy, this fork, has no updater.
 
 Contributions are accepted under the [MIT license](LICENSE).

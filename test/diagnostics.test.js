@@ -53,7 +53,7 @@ test("Linux capture failures do not report a missing permission when the check r
     assert.deepEqual(screen, {
       name: "Screen capture",
       ok: false,
-      detail: "Opensky couldn’t see the screen.",
+      detail: "Buddy couldn’t see the screen.",
     });
     assert.equal(display.ok, true);
   }
@@ -65,7 +65,7 @@ test("macOS capture failures still point to screen access", async () => {
     capture: () => false,
   });
   assert.equal(screen.ok, false);
-  assert.equal(screen.detail, "Turn on screen access and reopen Opensky.");
+  assert.equal(screen.detail, "Turn on screen access and reopen Buddy.");
 });
 test("Windows capture failures point to the Windows screen capture settings", async () => {
   const [screen] = await computerCheck({

@@ -49,9 +49,9 @@ if (process.versions.electron) {
   assert.equal(readId(path.resolve(electron, "../..")), "com.github.Electron");
   assert.equal(
     readId(path.join(process.argv[2], "Contents")),
-    "app.opensky.desktop.dev",
+    "app.buddydive.desktop.dev",
   );
-  assert.equal(build.appId, "app.opensky.desktop");
+  assert.equal(build.appId, "app.buddydive.desktop");
   const dir = fs.mkdtempSync(path.join(env.RUNNER_TEMP, "Source fixture "));
   try {
     fs.writeFileSync(

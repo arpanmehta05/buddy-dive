@@ -12,7 +12,6 @@ const ids = (state) =>
   entries({
     tr,
     keys: ["Ctrl", "Space"],
-    updates: true,
     settings: true,
     listening: false,
     ...state,
@@ -21,25 +20,24 @@ const ids = (state) =>
     .map((item) => item.id);
 
 test("the menu offers what makes sense now, and always a way out", () => {
-  assert.deepEqual(ids(), ["show", "listen", "settings", "updates", "quit"]);
+  assert.deepEqual(ids(), ["show", "listen", "settings", "quit"]);
   // Stop comes first while something happens, and once.
-  assert.deepEqual(ids({ busy: true }), [
-    "stop",
-    "show",
-    "settings",
-    "updates",
-    "quit",
-  ]);
+  assert.deepEqual(ids({ busy: true }), ["stop", "show", "settings", "quit"]);
   assert.deepEqual(ids({ listening: true }).slice(0, 2), ["show", "stop"]);
   // Without voice there's nothing to start. A fix leads.
   assert.deepEqual(
     ids({ listening: undefined, fix: { id: "mic", label: "Turn on" } }),
-    ["mic", "show", "settings", "updates", "quit"],
+    ["mic", "show", "settings", "quit"],
   );
-  assert.deepEqual(
-    ids({ listening: undefined, updates: false, settings: false }),
-    ["show", "quit"],
-  );
+  assert.deepEqual(ids({ listening: undefined, settings: false }), [
+    "show",
+    "quit",
+  ]);
+});
+
+test("the menu never offers updates", () => {
+  // Buddy has no updater. The upstream app's releases would replace it.
+  assert.ok(!ids({ updates: true, updateReady: true }).includes("updates"));
 });
 
 test("the menu page can only pick something it was offered", () => {

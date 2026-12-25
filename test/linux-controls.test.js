@@ -85,7 +85,7 @@ import os, sys
 from types import SimpleNamespace as NS
 scene = os.environ['SCENE']
 pid = os.getppid() + (2 if scene == 'replaced' else 1)
-window = NS(id=17, get_wm_class=lambda: ('demo', 'Demo'))
+window = NS(id=17, get_wm_class=lambda: tuple(os.environ.get('WM_CLASS', 'demo|Demo').split('|')))
 window.get_property = lambda *args: NS(value=[pid])
 backdrop = NS(get_property=lambda *args: NS(value=[17]))
 backdrop.translate_coords = lambda *args: NS(child=None if scene == 'covered' else window)
@@ -157,7 +157,7 @@ def invoke(owner, path, interface, method, signature, args, timeout):
         if args[1] == 'NActions': return 2 if scene == 'multiple' else 1
         assert args[1] == 'Name'
         if path.startswith('/cell'): return 'Save' if path in ('/cell0', '/cell64') else 'Other'
-        return {'/app':'Opensky' if scene == 'self' else 'Demo', '/link':'Help',
+        return {'/app':os.environ.get('APP_NAME', 'Demo'), '/link':'Help',
                 '/sensitive':'sk-private', '/button':'Send' if scene == 'renamed' else 'Save'}[path]
     if method == 'GetAccessibleAtPoint':
         if path == '/win': return ref('/panel')
@@ -190,6 +190,7 @@ test(
   { skip: !python && "Python 3 unavailable" },
   async () => {
     let scene = "normal";
+    let names = {};
     const calls = [],
       errors = [];
     const driver = createAdapter({
@@ -209,6 +210,7 @@ test(
               PATH: process.env.PATH,
               SystemRoot: process.env.SystemRoot,
               SCENE: scene,
+              ...(scene === "self" ? { APP_NAME: "Opensky" } : names),
             },
           },
           (err, out, stderr) => {
@@ -272,6 +274,16 @@ test(
     for (scene of ["normal", "/win", "focus-both", "focus-beyond"])
       assert.deepEqual(await driver.focus(), { ...at, field: null }, scene);
     for (scene of ["blur", "self"]) assert.equal(await driver.focus(), null);
+    // Buddy never acts on its own windows, nor on those of an Opensky that runs
+    // beside it. Another app can have "buddy" in its name.
+    scene = "normal";
+    for (const own of ["Buddy", "buddy", "Buddy Dev", "buddy-dive", "Opensky"])
+      for (names of [{ APP_NAME: own }, { WM_CLASS: "demo|" + own }])
+        assert.equal(await driver.focus(), null, JSON.stringify(names));
+    for (const other of ["Buddy List", "MyBuddy", "budgie"])
+      for (names of [{ APP_NAME: other }, { WM_CLASS: "demo|" + other }])
+        assert.ok(await driver.focus(), JSON.stringify(names));
+    names = {};
     assert.deepEqual(errors, []);
     for (scene of [
       "blur",

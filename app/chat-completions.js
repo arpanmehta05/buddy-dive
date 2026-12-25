@@ -78,11 +78,55 @@ const movesOn = ([step, key, ...more]) =>
   /^(?:tab|down|right)$/.test(key.text) &&
   !more.length;
 const unsure =
-  "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.";
+  "Buddy did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.";
 const leavesTraces = ({ action }) => /click|^type$/.test(action);
 // What the history says about a request that never got its answer.
 const interrupted =
   "The user interrupted this before it was finished. Some of it may be done. Continue it only if the next request is about it.";
+// Tells an optional observer when a call to the model starts and ends, and how
+// many tokens it used. It gets no text, picture or raw error, and nothing it
+// does can change the request.
+const unobserved = { usage: undefined, end() {} };
+function observeCall(report, call) {
+  if (typeof report !== "function") return unobserved;
+  const started = performance.now();
+  let counted = false,
+    ended = false;
+  const tell = (event) => {
+    try {
+      report({ call, ...event });
+    } catch {
+      // Watching a request must never break it.
+    }
+  };
+  tell({ phase: "start" });
+  return {
+    // Can come after the end, because the reply doesn't wait for it.
+    usage: (tokens) => {
+      counted = true;
+      tell({ phase: "usage", tokens });
+    },
+    end(status, problem) {
+      if (ended) return;
+      ended = true;
+      tell({
+        phase: "end",
+        status,
+        ms: performance.now() - started,
+        usagePending: status === "ok" && !counted,
+        ...problem,
+      });
+    },
+  };
+}
+const problemOf = (error, other) => ({
+  error:
+    error?.name === "TimeoutError"
+      ? "timeout"
+      : error instanceof IncompleteResponseError
+        ? "incomplete"
+        : other,
+});
 class ChatCompletions {
   constructor(key, callbacks, request = fetch) {
     Object.assign(this, callbacks);
@@ -90,6 +134,7 @@ class ChatCompletions {
     this.key = key;
     this.request = request;
     this.history = [];
+    this.calls = 0;
     this.rate = this.constructor.rate;
     this.speech = new Speech(
       () => {
@@ -113,6 +158,8 @@ class ChatCompletions {
     const endpoint = this.constructor.endpoint ?? this.endpoint;
     const turn = pending?.controller ?? new AbortController();
     this.turn = turn;
+    const over = () => (turn.signal.aborted ? "cancelled" : "error");
+    let call;
     try {
       if (audio && this.speech.recognize) {
         this.arm();
@@ -193,6 +240,7 @@ class ChatCompletions {
           turn.signal,
           AbortSignal.timeout(90000),
         ]);
+        call = observeCall(this.modelCall, ++this.calls);
         const res = await this.request(endpoint, {
           method: "POST",
           redirect: "error",
@@ -204,9 +252,11 @@ class ChatCompletions {
           },
           body: JSON.stringify(this.payload(messages, dialogue)),
         }).catch((e) => {
+          call.end(over(), problemOf(e, "network"));
           throw Error(this.failure(e));
         });
-        if (!res.ok)
+        if (!res.ok) {
+          call.end(over(), { error: "http", http: res.status });
           throw Error(
             {
               401: "Check your " + label + " API key.",
@@ -219,6 +269,7 @@ class ChatCompletions {
                 // From 500 on it's the server that failed, not the request.
                 (res.status < 500 ? ". Check model availability." : "."),
           );
+        }
         const message = await this.read(
           res,
           requestSignal,
@@ -226,9 +277,11 @@ class ChatCompletions {
             if (!turn.signal.aborted) this.status(partial);
           },
           label,
+          call.usage,
         );
-        if (turn.signal.aborted) return;
+        if (turn.signal.aborted) return call.end("cancelled");
         if (!message) throw Error("No response from " + label + ".");
+        call.end("ok");
         if (!message.tool_calls?.length) {
           if (typeof message.content !== "string" || !message.content.trim())
             throw Error("No answer from this model.");
@@ -243,7 +296,7 @@ class ChatCompletions {
           this.done(answer);
           return;
         }
-        const [call, ...others] = message.tool_calls;
+        const [tried, ...others] = message.tool_calls;
         for (const each of message.tool_calls) {
           if (dialogue || !each?.id || each.function?.name !== tool.name)
             throw Error("Unsupported tool request.");
@@ -253,7 +306,7 @@ class ChatCompletions {
         }
         let parsed;
         try {
-          parsed = JSON.parse(call.function.arguments);
+          parsed = JSON.parse(tried.function.arguments);
         } catch {
           throw Error("Invalid tool arguments from " + label + ".");
         }
@@ -298,7 +351,7 @@ class ChatCompletions {
           message,
           {
             role: "tool",
-            tool_call_id: call.id,
+            tool_call_id: tried.id,
             content: result || "Executed",
           },
           ...others.map(({ id }) => ({
@@ -310,6 +363,7 @@ class ChatCompletions {
       }
       throw Error("Paused after 20 steps.");
     } catch (e) {
+      call?.end(over(), problemOf(e, "reply"));
       if (turn.signal.aborted) return;
       this.fail(
         e?.name === "TimeoutError" || e instanceof IncompleteResponseError
@@ -324,6 +378,10 @@ class ChatCompletions {
     return {
       model: this.model,
       ...(this.constructor.stream ? { stream: true } : {}),
+      // Off unless asked for. Some models refuse a field they don't know.
+      ...(this.constructor.stream && this.streamUsage
+        ? { stream_options: { include_usage: true } }
+        : {}),
       messages,
       tools: dialogue
         ? undefined

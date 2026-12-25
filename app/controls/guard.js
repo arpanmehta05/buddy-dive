@@ -9,7 +9,7 @@ const {
 } = require("./map");
 const { referenceStep, usesReference } = require("../commands");
 const { unsupported } = require("../window-only");
-const { cost, needsHand } = require("./cost");
+const { cost, needsHand, nothing, remember, entered } = require("./cost");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -205,6 +205,7 @@ class Guard {
     anyFrame,
     untouched = () => false,
     pressed = () => false,
+    platform = process.platform,
   }) {
     Object.assign(this, {
       access,
@@ -230,6 +231,7 @@ class Guard {
       anyFrame,
       untouched,
       pressed,
+      platform,
     });
     this.reset();
   }
@@ -271,6 +273,8 @@ class Guard {
     // Words typed for one request must never appear in a question about another.
     this.typed = null;
     this.typedBefore = false;
+    // The keys and text of this request so far, see cost.js.
+    this.recent = nothing;
     this.backgroundWindow = this.backgroundAnchor = null;
     this.concurrent = false;
   }
@@ -378,6 +382,15 @@ class Guard {
       if (at) for (const item of items) item.target.at = at;
       return items;
     });
+  }
+  // Whether no button's name can be read here. Wayland never says where one is.
+  // On X11 the helper needs two Python packages, and without them it always
+  // answers nothing. A Mac or Windows can miss an answer now and then.
+  async blind() {
+    if (!this.bounds()) return true;
+    if (this.platform !== "linux") return false;
+    if (!this.looked) this.map().catch(() => {});
+    return !(await this.looked);
   }
   // Whether the window with the keyboard is on another screen. True only if none
   // of it is on the shared one. Null if that isn't clear, and then nothing may
@@ -764,6 +777,8 @@ class Guard {
       }
     }
     const review = needsReview(step, item);
+    const { recent } = this;
+    this.recent = remember(recent, step);
     if (step.action === "move" && step.x != null && observation) {
       const now = await this.read();
       signal.throwIfAborted();
@@ -794,7 +809,12 @@ class Guard {
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     const app = review && !background ? this.front() : null;
-    const kind = review ? cost(step, { item, app }) : null;
+    const { platform } = this;
+    const blind = click && !item && !background && (await this.blind());
+    signal.throwIfAborted();
+    const kind = review
+      ? cost(step, { item, app, platform, recent, blind })
+      : null;
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else.
     let allowed;
@@ -810,7 +830,7 @@ class Guard {
         kind,
         app,
         words,
-        hand: needsHand(step, kind, item),
+        hand: needsHand(step, kind, item, recent, app),
       };
       const answer = await this.approve(proposal);
       if (!answer) throw Error("Action cancelled");
@@ -1312,6 +1332,7 @@ class Guard {
     } = {},
   ) {
     if (!mutates(step)) return "";
+    this.recent = entered(this.recent, step);
     this.newest = null;
     this.unfinished = false;
     const done = hand?.at ?? performance.now();

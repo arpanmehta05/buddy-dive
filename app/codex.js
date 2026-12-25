@@ -29,6 +29,7 @@ const { Speech, noTranscript } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
 const { proxyVariables } = require("./proxy");
 const { connectorPath } = require("./connector");
+const { lock } = require("./network-lock");
 
 // Opensky shares its sign-in with the person's own Codex, and Codex reads their
 // settings with it. Their tools would act without Opensky's checks, so the AI
@@ -100,12 +101,14 @@ function command() {
     if (win && existsSync(js)) return ["node.exe", [js]];
   }
   throw Error(
-    "Sign in with ChatGPT in Settings first. Opensky adds the Codex CLI for you.",
+    "Sign in with ChatGPT in Settings first. Buddy adds the Codex CLI for you.",
   );
 }
 
 class Server {
   constructor() {
+    // Nothing here can see what Codex sends, so it only runs for ChatGPT.
+    lock.checkProgram("codex");
     const [program, args] = command();
     const env = { ...process.env };
     takeProviderEnvironment(env);
@@ -184,8 +187,8 @@ class Server {
   async account() {
     await this.request("initialize", {
       clientInfo: {
-        name: "opensky",
-        title: "Opensky",
+        name: "buddy",
+        title: "Buddy",
         version: require("../package.json").version,
       },
       capabilities: { experimentalApi: true },
@@ -289,7 +292,7 @@ class Subscription {
   }
   async start() {
     if (!(await this.server.account()))
-      throw Error("Sign in with ChatGPT in Opensky Settings.");
+      throw Error("Sign in with ChatGPT in Buddy’s Settings.");
     const cwd = tmpdir();
     const [{ data }, mcp_servers] = await Promise.all([
       this.server.request("model/list"),

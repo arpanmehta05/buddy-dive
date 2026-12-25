@@ -86,14 +86,14 @@ function trouble(message, { connection, platform, tr, original = message }) {
       right: { label: "Settings", act: "settings", page: "voice" },
     },
     microphone: {
-      title: "Opensky can’t hear you",
-      text: "Check that the microphone is on and that Opensky may use it. You can still type.",
+      title: "Buddy can’t hear you",
+      text: "Check that the microphone is on and that Buddy may use it. You can still type.",
       left: dismiss("Type instead"),
       right: { label: "Turn on", act: "mic" },
     },
     access: {
-      title: "Opensky isn’t allowed to click",
-      text: "Turn on “Click and type” and Opensky will finish this for you.",
+      title: "Buddy isn’t allowed to click",
+      text: "Turn on “Click and type” and Buddy will finish this for you.",
       left: dismiss("Not now"),
       right: { label: "Turn on", act: "setup:access" },
     },
@@ -199,11 +199,11 @@ function unanswered(why, effect, tr) {
   return {
     id: timeout ? "timeout" : "cancelled",
     title: tr(
-      timeout ? "No answer, so Opensky stopped" : stopped[effect] || "Stopped",
+      timeout ? "No answer, so Buddy stopped" : stopped[effect] || "Stopped",
     ),
     text: tr(
       timeout
-        ? "Opensky waits 24 seconds, then cancels to be safe."
+        ? "Buddy waits 24 seconds, then cancels to be safe."
         : "Everything is still as it was, in case you cancelled by accident.",
     ),
     left: dismiss(tr("Discard")),
@@ -225,7 +225,7 @@ function unsure(tr, reason, canLook = true) {
     title: tr("Did that work?"),
     text: tr(
       advice[reason] ??
-        "Opensky couldn’t confirm the result. It stopped to avoid a second click.",
+        "Buddy couldn’t confirm the result. It stopped to avoid a second click.",
     ),
     ...(canLook
       ? {

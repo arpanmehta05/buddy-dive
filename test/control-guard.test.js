@@ -700,6 +700,26 @@ test("a redraw can settle at the last pointer check, only once per click", async
     assert.deepEqual(desk.events, ["matches", "matches"]);
   }
 });
+test("on Linux, a repaint without readable names asks before the click", async () => {
+  const place = { ...click, effect: "none" };
+  for (const allow of [true, false]) {
+    const desk = await painted({ snapshot: () => null, allow });
+    desk.guard.platform = "linux";
+    const sent = desk.guard.before(place, noop);
+    if (allow) await sent;
+    else await assert.rejects(sent, /cancelled/);
+    // The click itself goes to that place only after the answer.
+    assert.deepEqual(desk.events, ["ask"]);
+  }
+  // A yes counts only for the picture that they saw.
+  const changed = await painted({
+    snapshot: () => null,
+    screen: ["drawing", "different", "different", "different"],
+  });
+  changed.guard.platform = "linux";
+  await assert.rejects(changed.guard.before(place, noop), /changed/);
+  assert(!changed.events.includes("press"));
+});
 test("a repaint never allows a changed, ambiguous or interrupted click", async () => {
   for (const options of [
     { screen: ["drawing", "different", "before"] },
@@ -710,6 +730,8 @@ test("a repaint never allows a changed, ambiguous or interrupted click", async (
     { snapshot: () => view(button, { ...button, id: "other" }) },
   ]) {
     const desk = await painted(options);
+    // On Linux no answer means that names can't be read, so it asks first.
+    if (options.snapshot?.() === null) desk.guard.platform = "win32";
     await assert.rejects(
       desk.guard.before({ ...click, effect: "none" }, noop),
       /target changed/,

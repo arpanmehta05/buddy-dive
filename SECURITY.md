@@ -1,5 +1,7 @@
 # Security and privacy
 
+> **This fork’s app is called Buddy.** It’s based on Opensky, so this page still says Opensky. Read it as Buddy.
+
 [Report a vulnerability privately on GitHub](https://github.com/saadkamal/opensky/security/advisories/new). Include the version, your desktop setup, steps to reproduce the problem with sample data and the likely impact. Keep keys, recordings, personal screenshots and exploit details out of public issues. Security fixes target the latest release.
 
 Use that channel for suspected approval bypasses, unintended data sharing, exposed credentials or compromised downloads. If a key was exposed, revoke it at the provider. Never send the key in a report. The [maintainer](GOVERNANCE.md) will follow up privately, verify the affected versions and coordinate a fix and disclosure with the reporter. Please wait for coordinated disclosure before publishing details.
@@ -13,7 +15,7 @@ Review the latest diff, including tests, generated files, workflow changes and i
 | Clicks, typing or replay | Stop during a wait, change focus and replace the target. No later input should reach the desktop. See [input tests](test/input-guard.test.js) and [workflow tests](test/workflows.test.js). |
 | Renderer or approval | Keep sandboxing and context isolation. The command bar cannot approve its own actions, and a broken preview must cancel. See [preload tests](test/preload.test.js) and [Electron smoke checks](scripts/smoke-controls.js). |
 | Providers or capture | Document what leaves the computer and when sharing ends. Check credential isolation, redirects, cancellation and cleanup using synthetic data. See [provider tests](test/provider-environment.test.js) and [gateway tests](test/custom-gateway.test.js). |
-| Dependencies, CI or releases | Explain new code and permissions. Inspect install hooks, scripts and lockfile changes. Preserve [update verification](test/updates.test.js) and [packaged file checks](test/verify-sources.test.js). |
+| Dependencies, CI or releases | Explain new code and permissions. Inspect install hooks, scripts and lockfile changes. Preserve the [check that nothing updates the app](test/no-updates.test.js) and [packaged file checks](test/verify-sources.test.js). |
 
 Before approving a fork’s workflow, inspect what will run. Use read-only permissions and disposable runners for untrusted code. Keep signing and publishing separate. Pin actions to full commit SHAs. Never run PR code in a privileged workflow or give it secrets. See [GitHub’s secure use guide](https://docs.github.com/en/actions/reference/security/secure-use).
 
@@ -35,6 +37,8 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 | OpenAI API | Whisper transcribes speech on this computer. For model requests, OpenAI receives your text, recent conversation, tool results and a current screenshot. Requests ask OpenAI not to store the response. Exact built-in commands bypass OpenAI. |
 | OpenAI Realtime | OpenAI receives microphone audio while Opensky is listening, plus prompts and selected screen images. |
 | Google AI Studio without Live | Whisper transcribes speech on this computer. For model requests, Google receives your text, recent conversation, tool results and a current screenshot. On the free plan, Google may use what you send to improve its products. |
+| NVIDIA | Whisper transcribes speech on this computer. For model requests, NVIDIA receives your text, recent conversation, tool results and a current screenshot. The key is for a free trial. NVIDIA may record what you send and what the AI answers, to improve its products, and asks you not to send personal or confidential information. |
+| [Langfuse](#langfuse), only if you set both of its keys | Which kinds of action ran, how long each step took, whether it worked, the model and its token counts. Never pictures, sound or keys. Your words and the AI’s answers only if you also set `LANGFUSE_CAPTURE_TEXT=true`. |
 | [OpenAI-compatible API](#custom-gateways) | The server you choose receives your prompt or transcript, custom instructions, recent conversation, tool results and current screenshots. Whisper processes microphone audio locally. Exact built-in commands bypass the server. |
 | Vercel AI Gateway | The model list comes from Vercel’s public catalog without credentials. Whisper transcribes speech on this computer. For model requests, Vercel and the selected upstream provider receive your text, recent conversation, tool results and a current screenshot. Exact built-in commands bypass the gateway. |
 | DeepSeek API | Whisper transcribes speech on this computer. For model requests, DeepSeek receives your text, recent conversation, tool results and a current screenshot. Your key is used to list models. Exact built-in commands bypass DeepSeek. |
@@ -44,6 +48,34 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 | Gemini Live · OpenRouter | OpenRouter and Google receive the same kinds of audio and screen updates. |
 
 If an AI behind an API key or your own server sends steps that Opensky can’t run, Opensky can send that same view to the same service once more to ask for a corrected plan.
+
+### The network lock
+
+Buddy only contacts the AI you chose, Langfuse if you turned it on, and programs on this computer. Everything else is refused, also before you choose an AI. [The lock](app/network-lock.js) closes before any code that uses the network loads. It checks each request that Buddy’s own code sends, including live conversations, and follows no redirect by itself. A change of AI in Settings counts at once. Buddy’s windows load only from disk, and Chromium’s spelling dictionary, which would come from Google, is turned off.
+
+There are a few exceptions, each only for as long as it’s needed:
+
+- **While you connect a service**, that service’s server, to check the key or list its models.
+- **While you download the private AI**, Hugging Face. Each redirect is followed one step at a time, and only to Hugging Face’s own servers.
+- **While you add the ChatGPT connector**, the npm registry.
+- **While you sign in to ChatGPT**, and as long as it’s your AI, the Codex program may run.
+- **Buddy’s own browser window**, if you set `BUDDY_ALLOW_BROWSER=true`. It’s off otherwise. It can open any HTTPS site you type.
+
+HTTP without encryption works only on this computer, or on your own network for a server that you chose yourself.
+
+**What the lock can’t see.** It covers what Buddy itself sends, and nothing else on your computer:
+
+- **Codex is a separate program.** Buddy decides whether it may run, not what it sends. The same goes for the local speech and AI programs, which are started so that they only listen on this computer.
+- **Apps that the AI controls for you.** If the AI types into your browser or mail app, that app sends it. The [questions](#when-opensky-asks-first) are the protection there, not the lock.
+- **Links that open in your usual browser**, such as the page where you get a key.
+
+**The host log.** `hosts.log` in Buddy’s settings folder lists the time and the name of each server that Buddy contacted, or that was refused, marked `blocked`. That includes anything that one of Buddy’s windows tried to load. It never holds a path, a key or any content. Servers on this computer aren’t listed, and neither is anything that Codex or the browser window contacts. Only your user can read it. It keeps about 256 KB, and one older file, `hosts.log.1`. You can delete both at any time.
+
+### Langfuse
+
+[Langfuse](https://langfuse.com) is a second company that shows how each request went. It’s off until both `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set in the environment or the `.env` file. Data goes to `https://cloud.langfuse.com`, which is in Europe, unless `LANGFUSE_BASE_URL` names another address. It must use HTTPS, or be on this computer.
+
+Without `LANGFUSE_CAPTURE_TEXT=true`, no words are sent: not your request, the answer, a button’s name or the text of an error. With it, your requests and the AI’s answers are sent as text, and they can hold private information. Pictures, sound and keys are never sent either way. If Langfuse is slow, closed or refuses the key, requests carry on as usual. When you quit, Buddy waits at most a second for the last report. With Google and NVIDIA, Buddy asks the service for token counts only while Langfuse is on.
 
 ### Custom gateways
 
@@ -74,6 +106,8 @@ If your system is set to use a proxy, Opensky’s downloads and online connectio
 On Windows, the bar uses the current monitor track, playback count and sample time to decide whether to wait briefly for a newer frame. It keeps no extra image. Stop cancels the wait and releases the track. After waiting, Opensky checks for cancellation and verifies the same track is still live and unmuted before drawing.
 
 ### Browser commands
+
+**In Buddy, this window is off.** It can open any website, so you turn it on with `BUDDY_ALLOW_BROWSER=true` in the `.env` file. Until then, a command for it is refused on this computer and isn’t sent to an AI.
 
 [Browser commands](docs/browser.md) open one HTTPS origin in a separate, sandboxed Chromium window. The command goes directly from the bar to Opensky. Opening a site contacts it, including the address path and query. Sites can see and act on text immediately. Keep sensitive information out of addresses, commands and pages. Stop any screen sharing before typing confidential information. A visible page can appear in later screenshots.
 
@@ -142,12 +176,15 @@ Each list gets a new random prefix. The system’s window and control identifier
 Opensky decides on this computer, using:
 
 - the name of the button or link, in 15 languages
-- the app in front. Return runs a command in a terminal and sends a message in a chat app
-- the key, such as Delete in File Explorer or Command + Delete
+- the app in front. Return runs a command in a terminal and sends a message in a chat app. After typing, it asks in any app that isn’t known to be harmless, such as File Explorer, the Run box or Spotlight
+- the key, such as Delete in File Explorer or Command + Delete. In a terminal, all but a short list of harmless keys ask
+- what was typed just before. A web address with anything after the site’s name, such as `example.org/?note=…`, asks before it’s opened. So does an unusual one, such as `note.example.org`, or one with a user name or a number for a name. `example.org` and searches don’t
+
+Where Opensky can’t read the names of buttons, it asks before every click that nothing names, whatever the AI says about it. That’s so on Wayland, and on X11 without `python3-dbus` and `python3-xlib`. If it can’t tell which app is in front, as on Linux, it treats every app like a terminal for keys, so Return and unusual shortcuts ask.
 
 A model must also say what each step causes. If any step omits that information or names an unknown effect, Opensky rejects the whole group before acting. ChatGPT, the private AI, an AI behind an API key or your own server can then send one corrected group, which goes through every check again. A declared effect can only add a question. Opensky still checks the app and the control independently.
 
-**This can still miss something.** A page can give a button a harmless name, or draw one Opensky can’t read. If it can’t read the button, a model that was tricked by the page could call the click harmless. **Every click and keystroke** asks before each click, text entry, recording, copied screen region and most shortcuts. Use it for anything sensitive. **Never** turns the questions off. A misread request or malicious page could then trigger an action you didn’t intend.
+**This can still miss something.** A site’s name can itself carry a few words, and a search goes to your search engine without a question. Text typed into a page can be sent by the page as you type. A shell with its own key settings could run a line with a key that Opensky takes for harmless. A page can give a button a harmless name, or draw one Opensky can’t read. If it can’t read the button, a model that was tricked by the page could call the click harmless. **Every click and keystroke** asks before each click, text entry, recording, copied screen region and most shortcuts. Use it for anything sensitive. **Never** turns the questions off. A misread request or malicious page could then trigger an action you didn’t intend.
 
 A question shows the action, the app, and the exact text with hidden characters made visible. It never shows the model’s description of its own plan. You can’t allow long text until you scroll to its end. Clicks in the first 400 ms are ignored, and no answer within 24 seconds means no.
 
@@ -205,7 +242,7 @@ Both downloads start only when you choose that AI in setup. Opensky checks the s
 - **ChatGPT.** If Codex isn’t installed, Opensky downloads one pinned version from the npm registry. It checks the archive’s SHA-512 digest and extracts only Codex and its desktop tool host (`codex-code-mode-host`) to its data folder. It runs no install scripts. Choosing ChatGPT in setup can repair a missing helper. An existing complete CLI installation needs no download.
 - **Private on this computer.** The Qwen3-VL 2B model, 1.9 GB, from a Hugging Face repository owned by Qwen.
 
-**An API key is checked before it’s saved.** Opensky makes one request to the service the key belongs to. For most services it reads the model or account information. TrustedRouter shows its models to anyone, so Opensky sends it the word “Hi” instead, which can cost a fraction of a cent. If you pick the service yourself because the key could belong to several, only that one receives it.
+**An API key is checked before it’s saved.** Opensky makes one request to the service the key belongs to. For most services it reads the model or account information. TrustedRouter shows its models to anyone, so Opensky sends it the word “Hi” instead, which can cost a fraction of a cent. NVIDIA’s keys are checked the same way. If you pick the service yourself because the key could belong to several, only that one receives it.
 
 ## Dependency checks
 
@@ -221,23 +258,23 @@ These checks cover known npm advisories and package integrity. They cannot estab
 
 ## Mac permissions
 
-macOS ties each permission to an app’s ID and signature. Release builds share both, so an update keeps its permissions. A build from source used to have the same ID with another signature. System Settings could then show Opensky switched on while macOS refused it. `npm run pack` now builds **Opensky Dev** with its own ID.
+macOS ties each permission to an app’s ID and signature. Release builds share both, so an update keeps its permissions. A build from source used to have the same ID with another signature. System Settings could then show Opensky switched on while macOS refused it. `npm run pack` now builds **Buddy Dev** with its own ID.
 
 To repair an old entry, Opensky runs Apple’s `tccutil reset` when you press the button for a permission that’s off. It does this at most once per permission each time it runs, only in an installed app and only for its own ID. This removes Opensky’s entry. It never grants access. You still decide in the macOS window or in System Settings.
 
-## Update checks
+## Updates
 
-The installed app asks GitHub for public releases shortly after it starts and every 24 hours while it runs. The request contains no commands, settings, API keys, screenshots or audio. GitHub receives your IP address. Before the first check, a message in the bar names GitHub and offers **Keep on** or **Turn off**. Nothing is sent until that message has been on your screen. If you don’t answer, updates stay on. If you turned checks off in an earlier version, they stay off. Change it under **Settings → More → Updates → Update automatically**.
+Buddy never looks for, downloads or installs updates, and never contacts GitHub by itself. Opensky’s updater was removed, because Opensky’s releases would replace Buddy without its changes. The app has no updater and a build has no update address. [A test](test/no-updates.test.js) and the [packaging check](scripts/verify-package.js) keep it that way.
 
-When there’s a new version, Opensky downloads it in the background without asking. It installs when you quit Opensky or press **Restart**, and never restarts by itself. If you turn updates off after a download, that version can still install when you quit on a Mac. A copy that can’t replace itself, such as the Windows ZIP or the Linux archive, only shows a link. **Check for updates** works either way and asks before it downloads.
-
-The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature, and Windows updates one from the same publisher. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
+This also means that security fixes don’t arrive by themselves. Someone has to bring in fixes from Opensky and new versions of Electron, build Buddy again and install it.
 
 ## Where keys and settings live
 
 - Opensky ships without provider keys. It encrypts saved keys with Electron’s `safeStorage`. On Linux, it won’t save a key if the only available backend is `basic_text`. You can also use [environment variables](README.md#choose-a-connection).
-- On startup, Opensky keeps its provider credentials in the main process and removes variables ending in `_API_KEY` from the environment it passes to other apps. This leaves your shell unchanged. If an app needs its own key, launch it separately.
-- Both OpenRouter connections use the same key. Removing it affects both. TrustedRouter, Vercel AI Gateway, DeepSeek, Google and OpenAI each have their own key.
+- On startup, Opensky keeps its provider credentials in the main process and removes variables ending in `_API_KEY` or starting with `LANGFUSE_` from the environment it passes to other apps. This leaves your shell unchanged. If an app needs its own key, launch it separately.
+- Keys can also be in a private `.env` file in Buddy’s settings folder, next to `preferences.json`. When Buddy runs from its source, the one in the project’s folder counts too. It holds keys in plain text, so don’t share it. Git ignores it. Buddy reads only [the names it knows](.env.example), never passes them on to other programs and never repeats a line of the file in a message. The environment wins over the file, and the settings folder over the project.
+- An installed Buddy can’t be started as a plain Node.js program, and ignores `NODE_OPTIONS` and `--inspect`. That stops other programs from running their own code under Buddy’s name and permissions that way.
+- Both OpenRouter connections use the same key. Removing it affects both. TrustedRouter, Vercel AI Gateway, DeepSeek, Google, NVIDIA and OpenAI each have their own key.
 - Opensky also stores how far you got in setup, your shortcut, where its icon appears and whether voice is on.
 - Opensky stores custom instructions and connection preferences in plain text in Electron’s user data directory. Keep secrets out of custom instructions.
 - To save settings, Opensky creates a temporary file named `preferences.json.<random ID>` in that directory with the same key encryption and owner-only file mode. It replaces `preferences.json` only after closing the new file. A failed save removes the temporary file. An abrupt process exit can leave a temporary copy behind.

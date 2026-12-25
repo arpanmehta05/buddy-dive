@@ -2,6 +2,7 @@ const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
+const { lock } = require("./network-lock");
 
 class DownloadError extends Error {
   // `passing` is trouble that can be over in a moment.
@@ -15,7 +16,34 @@ class DownloadError extends Error {
 // the computer to sleep, so carry on by itself while more keeps arriving. If
 // nothing arrived at all, say so at once.
 const pauses = [1000, 3000, 10000, 30000];
-async function download(item, file, { delay = wait, ...options } = {}) {
+async function download(item, file, options) {
+  // Only somebody's own choice starts a download, and its server is allowed
+  // only for as long as that takes.
+  const pass = lock.pass(item.url);
+  try {
+    return await persist(item, file, { ...options, pass });
+  } finally {
+    pass.close();
+  }
+}
+// Some files are kept on another server, which can differ each time. Follow one
+// step at a time, and only to the servers named in `item.mirrors`.
+async function follow({ url, mirrors = [] }, { request, pass }, init) {
+  for (let step = 0; step < 5; step++) {
+    const response = await request(url, { ...init, redirect: "manual" });
+    if (![301, 302, 303, 307, 308].includes(response.status)) return response;
+    response.body?.cancel().catch(() => {});
+    const next = URL.parse(response.headers.get("location") ?? "", url);
+    const known = mirrors.some(
+      (name) => next?.hostname === name || next?.hostname.endsWith("." + name),
+    );
+    if (!known || next.protocol !== "https:") break;
+    pass.add(next.origin);
+    url = next.href;
+  }
+  throw new DownloadError("failed");
+}
+async function persist(item, file, { delay = wait, ...options }) {
   const { signal } = options;
   const saved = () =>
     fs.statSync(file + ".part", { throwIfNoEntry: false })?.size ?? 0;
@@ -44,9 +72,13 @@ async function download(item, file, { delay = wait, ...options } = {}) {
 }
 // Nothing is used until its checksum matches, and a stopped download continues
 // from the bytes already on disk.
-async function attempt(item, file, { signal, progress, request = fetch } = {}) {
+async function attempt(
+  item,
+  file,
+  { signal, progress, request = fetch, pass },
+) {
   if (signal?.aborted) throw new DownloadError("cancelled");
-  const { url, size, algorithm = "sha256", digest, encoding = "hex" } = item;
+  const { size, algorithm = "sha256", digest, encoding = "hex" } = item;
   const part = file + ".part";
   fs.mkdirSync(path.dirname(file), { recursive: true });
   if (fs.existsSync(file) && fs.statSync(file).size === size) {
@@ -73,13 +105,18 @@ async function attempt(item, file, { signal, progress, request = fetch } = {}) {
     try {
       signal?.throwIfAborted();
       alive();
-      const response = await request(url, {
-        headers: have ? { Range: `bytes=${have}-` } : {},
-        signal: AbortSignal.any([stalled.signal, ...(signal ? [signal] : [])]),
-      });
+      const response = await follow(
+        item,
+        { request, pass },
+        {
+          headers: have ? { Range: `bytes=${have}-` } : {},
+          signal: AbortSignal.any([
+            stalled.signal,
+            ...(signal ? [signal] : []),
+          ]),
+        },
+      );
       signal?.throwIfAborted();
-      if (new URL(response.url || url).protocol !== "https:")
-        throw new DownloadError("failed");
       if (have && response.status === 200) {
         await handle.truncate(0);
         have = 0;

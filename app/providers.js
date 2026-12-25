@@ -29,6 +29,7 @@ const names = {
   trustedrouter: "TrustedRouter",
   routerlive: "OpenRouter",
   gemini: "Google",
+  nvidia: "NVIDIA",
 };
 // Two ways to use one service share its key.
 const slots = {
@@ -42,6 +43,7 @@ const slots = {
   trustedrouter: "trustedRouterSecret",
   routerlive: "routerSecret",
   gemini: "geminiSecret",
+  nvidia: "nvidiaSecret",
 };
 const variables = {
   openai: "OPENAI_API_KEY",
@@ -54,18 +56,50 @@ const variables = {
   trustedrouter: "TRUSTEDROUTER_API_KEY",
   routerlive: "OPENROUTER_API_KEY",
   gemini: "GEMINI_API_KEY",
+  nvidia: "NVIDIA_API_KEY",
 };
+// The only server each one may contact. Your own server has its own address, and
+// the rest run on this computer. ChatGPT works through the Codex program.
+const servers = {
+  openai: "https://api.openai.com",
+  google: "https://generativelanguage.googleapis.com",
+  api: "https://api.openai.com",
+  vercel: "https://ai-gateway.vercel.sh",
+  deepseek: "https://api.deepseek.com",
+  openrouter: "https://openrouter.ai",
+  trustedrouter: "https://api.trustedrouter.com",
+  routerlive: "https://openrouter.ai",
+  gemini: "https://generativelanguage.googleapis.com",
+  nvidia: "https://integrate.api.nvidia.com",
+  chatgpt: "codex",
+};
+const destination = (id, config = {}) =>
+  id === "custom" ? config.customBaseUrl : servers[id];
+// Everything that can be set outside Settings, here or in a private .env file.
+const settingNames = new Set([
+  ...Object.values(variables),
+  "OPENSKY_CUSTOM_BASE_URL",
+  "OPENSKY_MODEL",
+  "BUDDY_PROVIDER",
+  "BUDDY_ALLOW_BROWSER",
+  "LANGFUSE_PUBLIC_KEY",
+  "LANGFUSE_SECRET_KEY",
+  "LANGFUSE_BASE_URL",
+  "LANGFUSE_HOST",
+  "LANGFUSE_PROJECT_ID",
+  "LANGFUSE_CAPTURE_TEXT",
+]);
 // Read only the provider settings we use. Keep credentials out of the
 // environment inherited by helpers, browsers and other apps we start.
 function takeProviderEnvironment(env) {
   const settings = Object.create(null);
   const names = new Set(Object.values(variables));
-  for (const name of [...names, "OPENSKY_CUSTOM_BASE_URL", "OPENSKY_MODEL"]) {
+  for (const name of settingNames) {
     if (env[name] !== undefined) settings[name] = env[name];
   }
   // Windows names are case-insensitive. A spread copy of process.env isn't.
   for (const name of Object.keys(env)) {
-    if (names.has(name.toUpperCase()) || /_API_KEY$/i.test(name))
+    if (names.has(name.toUpperCase()) || /_API_KEY$|^LANGFUSE_/i.test(name))
       delete env[name];
   }
   return settings;
@@ -76,7 +110,7 @@ const liveModels = {
 };
 const defaults = {
   openai: "gpt-6.1-terra",
-  google: "gemini-4-neon",
+  google: "gemini-4-hydrogen",
   api: "gpt-realtime-2.1",
   vercel: "openai/gpt-6.1-terra",
   deepseek: "deepseek-flash",
@@ -85,6 +119,7 @@ const defaults = {
   trustedrouter: "anthropic/claude-haiku-5.5",
   gemini: liveModels.gemini[0],
   routerlive: liveModels.routerlive[0],
+  nvidia: "nvidia/nemotron-3.5-super-vl-120b-a12b",
   here: "qwen3-vl-2b",
   ollama: "qwen3-vl:2b-instruct",
   studio: "",
@@ -93,14 +128,24 @@ const defaults = {
 };
 
 // Keep existing fallback priority so adding another key does not reroute requests.
+// A Google key alone never starts the live model, which would send your voice.
 function availableKey(config, env = process.env) {
+  // Asked for by name. A mistake there must not lead to another service.
+  const wanted = env.BUDDY_PROVIDER?.trim().toLowerCase();
+  if (wanted) {
+    // Your own server and Studio also need a model, which Settings asks for.
+    const known = Object.hasOwn(defaults, wanted);
+    const incomplete = ["custom", "studio"].includes(wanted);
+    return known && !incomplete ? wanted : null;
+  }
   return [
-    "gemini",
+    "google",
     "api",
     "openrouter",
     "vercel",
     "deepseek",
     "trustedrouter",
+    "nvidia",
   ].find((id) => env[variables[id]] || config[slots[id]]);
 }
 function modelSettings(config, env = process.env) {
@@ -241,6 +286,10 @@ function saveConfig(config, prefs, storage, env = process.env) {
         key.startsWith("sk-proj-")
       )
         throw Error("Choose OpenAI for this key.");
+      if (id !== "nvidia" && id !== "custom" && key.startsWith("nvapi-"))
+        throw Error("Choose NVIDIA for this key.");
+      if (id === "nvidia" && !key.startsWith("nvapi-"))
+        throw Error("Use an NVIDIA API key beginning with nvapi-.");
       if (slot === "routerSecret" && !key.startsWith("sk-or-"))
         throw Error("Use an OpenRouter key beginning with sk-or-.");
       if (["gemini", "google"].includes(id) && key.startsWith("sk-"))
@@ -319,6 +368,8 @@ function routerModels(data) {
 }
 module.exports = {
   takeProviderEnvironment,
+  settingNames,
+  destination,
   availableKey,
   modelSettings,
   credentials,

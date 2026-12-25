@@ -46,11 +46,11 @@ if (!$item.PSIsContainer) {
 $root = $item.FullName
 $required = @{}
 foreach ($name in @(
-  'Opensky.exe',
+  'Buddy.exe',
   'dxcompiler.dll',
   'd3dcompiler_47.dll',
   'ffmpeg.dll',
-  'Opensky_wer.dll',
+  'Buddy_wer.dll',
   'vk_swiftshader.dll',
   'vulkan-1.dll',
   'resources\whisper\whisper-server.exe',

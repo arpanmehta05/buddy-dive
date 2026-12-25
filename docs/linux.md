@@ -1,5 +1,7 @@
 # Linux and Omarchy
 
+> **This fork’s app is called Buddy.** This page is from Opensky, so its downloads are Opensky’s and don’t include Buddy’s changes. Build Buddy from this repository instead. Its program is called `buddy`. It never updates itself.
+
 The 0.9.13 Linux x64 downloads support **X11**, and **Omarchy with Hyprland** on one active display. On X11 with several displays, Opensky works on the one you’re using. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
@@ -11,7 +13,7 @@ sudo pacman -S --needed grim wtype xorg-xwayland
 yay -S --needed wlrctl
 ```
 
-**On X11**, install `xdotool` instead. The optional [One window only](commands.md#keep-other-windows-private) mode needs a 100% display scale and a window visible to the X11 and AT-SPI helpers. Wayland sessions use their existing sharing controls.
+**On X11**, install `xdotool` instead. Also install the Python packages that read the names of buttons, `python3-dbus` and `python3-xlib` on Ubuntu. Without them, Buddy asks before every click. The optional [One window only](commands.md#keep-other-windows-private) mode needs a 100% display scale and a window visible to the X11 and AT-SPI helpers. Wayland sessions use their existing sharing controls.
 
 **On GNOME with Wayland**, Ubuntu usually has everything already. If yours lacks something, install the portal and its Python library, then log out and back in.
 
@@ -112,11 +114,11 @@ Keyboard commands including `type` and `press` are disabled because a focus chan
 
 ## 4. Open Opensky from a launcher
 
-In a regular session, **Settings → Open at login** is optional. It writes `~/.config/autostart/opensky.desktop`, or uses `$XDG_CONFIG_HOME` if you set it. The entry runs the AppImage when Opensky is an AppImage, otherwise the installed executable, and adds `--login`. A login start waits in the tray without the bar, microphone or screen sharing. Press the shortcut or choose **Ask Opensky** to begin. Turning the setting off removes the file.
+In a regular session, **Settings → Open at login** is optional. It writes `~/.config/autostart/buddy.desktop`, or uses `$XDG_CONFIG_HOME` if you set it. The entry runs the AppImage when Opensky is an AppImage, otherwise the installed executable, and adds `--login`. A login start waits in the tray without the bar, microphone or screen sharing. Press the shortcut or choose **Ask Opensky** to begin. Turning the setting off removes the file.
 
 An update can save the AppImage under a new name and remove the old one. Opensky then points its own entry to the new file, or does so the next time it opens. It does that only if the old file is gone and you haven’t changed the `Exec` line.
 
-Each entry Opensky writes carries `X-Opensky-Managed=true`. Opensky only changes or removes a regular file with that marker. Opensky leaves symlinks and files without that marker alone. If it finds one, it shows the setting as off and asks you to move the entry before it creates its own. An entry you disabled with `Hidden=true` or `X-GNOME-Autostart-enabled=false` counts as off, and turning the setting off removes it.
+Each entry Opensky writes carries `X-Buddy-Managed=true`. Opensky only changes or removes a regular file with that marker. Opensky leaves symlinks and files without that marker alone. If it finds one, it shows the setting as off and asks you to move the entry before it creates its own. An entry you disabled with `Hidden=true` or `X-GNOME-Autostart-enabled=false` counts as off, and turning the setting off removes it.
 
 If the entry cannot be read, for example because something that is not a folder sits at `~/.config/autostart`, Settings still opens. The toggle is disabled and shows the path to fix, and turning the setting on or off never replaces what is in the way.
 

@@ -2710,18 +2710,6 @@
       .bar .st.no {
         margin-right: 0;
       }
-      .up1 {
-        height: 4px;
-        border-radius: 2px;
-        background: var(--color-fill);
-        overflow: hidden;
-        margin: 2px 0 14px;
-      }
-      .up1 i {
-        display: block;
-        height: 100%;
-        background: var(--color-text);
-      }
       /* approval preview */
       .pic {
         height: 104px;
@@ -3412,7 +3400,7 @@
         },
         ai() {
           view(
-            `${copy("Choose your AI", "It reads your screen and works out the steps. You can switch any time.", "top")}<div class="ways in d2"><button class="way big" data-a="chatgpt"><span class="rec">Best for most people</span>${I.chat}<strong>Use ChatGPT</strong><p>Sign in with the account you have. Requests count toward your plan.</p></button><button class="way glass" data-a="local">${I.lock}<span><strong>Keep it on ${here()}</strong><p>Private and free. One 1.9 GB download.</p></span></button><button class="way glass" data-a="key">${I.key}<span><strong>Use an API key</strong><p>OpenAI, Google, OpenRouter, Vercel and more.</p></span></button><button class="way glass" data-a="server">${I.net}<span><strong>Connect your own server</strong><p>On your network or online, if it’s OpenAI compatible.</p></span></button></div>${foot("")}`,
+            `${copy("Choose your AI", "It reads your screen and works out the steps. You can switch any time.", "top")}<div class="ways in d2"><button class="way big" data-a="chatgpt"><span class="rec">Best for most people</span>${I.chat}<strong>Use ChatGPT</strong><p>Sign in with the account you have. Requests count toward your plan.</p></button><button class="way glass" data-a="local">${I.lock}<span><strong>Keep it on ${here()}</strong><p>Private and free. One 1.9 GB download.</p></span></button><button class="way glass" data-a="key">${I.key}<span><strong>Use an API key</strong><p>Google, NVIDIA, OpenAI, OpenRouter and more.</p></span></button><button class="way glass" data-a="server">${I.net}<span><strong>Connect your own server</strong><p>On your network or online, if it’s OpenAI compatible.</p></span></button></div>${foot("")}`,
           );
         },
         chatgpt() {
@@ -3487,6 +3475,7 @@
           view(
             `${copy("Paste your API key", "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.", "top")}<div class="card glass in d2"><div class="keyw"><input class="key" id="k" aria-label="API key" placeholder="Paste a key" autocomplete="off" spellcheck="false"><span class="tag" id="tag"></span></div><div class="safe" id="safe"></div><div id="kb"></div></div><div class="foot in d3"><button class="back" data-a="back" aria-label="Back">${I.back}</button>${[
               ["Google", "AIza-sample-key"],
+              ["NVIDIA", "nvapi-sample-key"],
               ["OpenAI", "sk-proj-sample-key"],
               ["OpenRouter", "sk-or-sample-key"],
               ["Vercel", "vck_sample-key"],
@@ -3826,15 +3815,6 @@
             missed: () =>
               dock(bar("miss", "Didn’t catch that. Try again?", { w: 350 })),
             saved: () => dock(bar("ok", "Saved to Movies", { w: 280 })),
-            getting: () =>
-              dock(
-                note(
-                  "Getting Opensky 0.10",
-                  "You can keep working.",
-                  "",
-                  '<div class="up1"><i style="width:42%"></i></div>',
-                ),
-              ),
             asksless: () =>
               dock(
                 note(
@@ -3842,32 +3822,6 @@
                   "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.",
                   b1("Change", 'data-go="settings:ask"') +
                     b2("OK", 'data-m="idle"'),
-                ),
-              ),
-            checks: () =>
-              dock(
-                note(
-                  "Opensky keeps itself up to date",
-                  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.",
-                  b1("Turn off", 'data-checks="off"') +
-                    b2("Keep on", 'data-checks="on"'),
-                ),
-              ),
-            update: () =>
-              dock(
-                note(
-                  "Opensky 0.10 is ready",
-                  "It restarts in a few seconds and keeps your settings.",
-                  b1("Later", 'data-m="idle"') + b2("Restart", 'data-m="idle"'),
-                ),
-              ),
-            elsewhere: () =>
-              dock(
-                note(
-                  "Opensky 0.10 is available",
-                  "This copy can’t update itself. Download the new one.",
-                  b1("Later", 'data-m="idle"') +
-                    b2("View release", 'data-m="idle"'),
                 ),
               ),
             offline: () =>
@@ -4134,7 +4088,6 @@
               : it("mic", "Start listening")) +
           "<hr>" +
           it("settings", "Settings…", mac() ? "⌘ ," : "") +
-          (k === "tray" ? it("upd", "Check for updates") : "") +
           "<hr>" +
           it("quit", "Quit Opensky", mac() && k === "tray" ? "⌘ Q" : "");
         m.hidden = false;
@@ -4292,7 +4245,7 @@
         switch() {
           return page(
             "Switch AI",
-            `${link("ChatGPT", "Uses the plan you already have", "", 'data-go="chatgpt"')}${link("On " + here(), "Private and free. One 1.9 GB download.", "", 'data-go="local"')}${S.ai !== "OpenRouter" ? link("OpenRouter", "Key from OPENROUTER_API_KEY", "", 'data-a="useRouter"') : ""}${link("API key", "OpenAI, Google, OpenRouter, Vercel and more", "", 'data-go="key"')}${link("Your own server", "On your network or online", "", 'data-go="server"')}<p class="tip">Your current AI stays connected until the new one works.</p>`,
+            `${link("ChatGPT", "Uses the plan you already have", "", 'data-go="chatgpt"')}${link("On " + here(), "Private and free. One 1.9 GB download.", "", 'data-go="local"')}${S.ai !== "OpenRouter" ? link("OpenRouter", "Key from OPENROUTER_API_KEY", "", 'data-a="useRouter"') : ""}${link("API key", "Google, NVIDIA, OpenAI, OpenRouter and more", "", 'data-go="key"')}${link("Your own server", "On your network or online", "", 'data-go="server"')}<p class="tip">Your current AI stays connected until the new one works.</p>`,
             "ai",
           );
         },
@@ -4411,7 +4364,7 @@
         more() {
           return page(
             "More",
-            `${link("What you can say", "Quick commands that skip your AI", "", 'data-pg="cmds"')}${link("Instructions", "How Opensky should work with you", "", 'data-pg="inst"')}${line("One window only", S.set.one ? "Focus the window, open the bar with your shortcut and type “use this window”." : "Keep other windows out of view.", sw(S.set.one, "one", "One window only"))}${line("Slower mouse", "So you can follow along", sw(S.set.slow, "slow", "Slower mouse"))}${line("Share button names", "Helps your AI find things. Names can include private text.", sw(S.set.names, "names", "Share button names"))}${link("Updates", "Up to date", "", 'data-pg="upd"')}${link("Set up again", "", "", 'data-go="welcome"')}`,
+            `${link("What you can say", "Quick commands that skip your AI", "", 'data-pg="cmds"')}${link("Instructions", "How Opensky should work with you", "", 'data-pg="inst"')}${line("One window only", S.set.one ? "Focus the window, open the bar with your shortcut and type “use this window”." : "Keep other windows out of view.", sw(S.set.one, "one", "One window only"))}${line("Slower mouse", "So you can follow along", sw(S.set.slow, "slow", "Slower mouse"))}${line("Share button names", "Helps your AI find things. Names can include private text.", sw(S.set.names, "names", "Share button names"))}${link("Set up again", "", "", 'data-go="welcome"')}<p class="tip">Opensky 0.9</p>`,
           );
         },
         cmds() {
@@ -4438,13 +4391,6 @@
           return page(
             "Instructions",
             `<textarea class="area" aria-label="Instructions" placeholder="For example: use metric units, and keep emails short.">Keep emails short and friendly. Use metric units.</textarea><p class="tip">Sent to ${S.ai} with your requests. Don’t put passwords here.</p><div class="two" style="padding:4px 0 8px">${b2("Save", 'data-pg="more"')}</div>`,
-            "more",
-          );
-        },
-        upd() {
-          return page(
-            "Updates",
-            `${line("Opensky 0.9", "Checked today", '<span style="color:var(--color-ok)">Up to date</span>')}${line("Update automatically", "", sw(S.set.daily !== false, "daily", "Update automatically"))}<div class="two" style="padding:10px 0 8px">${b1("Check now", 'data-a="upd"')}</div>`,
             "more",
           );
         },
@@ -4546,6 +4492,10 @@
           "Google",
           [
             [
+              "Gemini 4 Hydrogen",
+              "Free. Google may use your screen and text to improve its products.",
+            ],
+            [
               "Gemini 4 Live",
               "Follows along live. Your voice goes to Google.",
               1,
@@ -4557,7 +4507,17 @@
             ],
             ["Gemini 4 Neon", "Your voice stays on this computer."],
           ],
-          ["Gemini 4 Live", "Gemini 4 Neon"],
+          ["Gemini 4 Live", "Gemini 4 Hydrogen"],
+        ],
+        [
+          /^nvapi-/,
+          "NVIDIA",
+          [
+            [
+              "Nemotron 3.5 Super VL",
+              "Free to try. NVIDIA may record your screen and text to improve its products.",
+            ],
+          ],
         ],
         [
           /^sk-or-/,
@@ -4631,7 +4591,7 @@
           m = PROV.find((x) => (name ? x[1] === name : v && x[0].test(v)));
         $("#safe").innerHTML =
           I.pad +
-          `<span>Encrypted on ${here()}. Only ever sent to ${m ? m[1] : "the service it belongs to"}, never to us.</span>`;
+          `<span>Encrypted on ${here()}. Only ever sent to ${m ? m[1] : "the service it belongs to"}${{ Google: ". On its free plan, Google may use what you send to improve its products.", NVIDIA: ". NVIDIA may record what you send and what the AI answers, to improve its products." }[m?.[1]] || ", never to us."}</span>`;
         $("#tag").innerHTML = m ? `<i class="st ok"></i>${m[1]}` : "";
         $("#nx").disabled = true;
         if (m) {
@@ -4641,7 +4601,7 @@
         $("#kb").innerHTML =
           v.startsWith("sk-") && v.length > 8
             ? `<div class="from">A few services use keys like this. Which one is yours from?<div class="chips">${["OpenAI", "DeepSeek"].map((n) => `<button data-from="${n}">${n}</button>`).join("")}</div></div>`
-            : `<div class="from">${v.length > 8 ? "Opensky doesn’t recognize this key. It works with keys from" : "Works with keys from"}<div class="chips">${["OpenAI", "Google", "OpenRouter", "Vercel", "DeepSeek", "TrustedRouter"].map((n) => `<span>${n}</span>`).join("")}</div></div>`;
+            : `<div class="from">${v.length > 8 ? "Opensky doesn’t recognize this key. It works with keys from" : "Works with keys from"}<div class="chips">${["OpenAI", "Google", "NVIDIA", "OpenRouter", "Vercel", "DeepSeek", "TrustedRouter"].map((n) => `<span>${n}</span>`).join("")}</div></div>`;
       }
       function addr() {
         const u = $("#u").value.trim(),
@@ -5140,16 +5100,6 @@
           $("#dk1")?.style.setProperty("opacity", 0.0);
           $("#tray").classList.remove("in1");
         },
-        upd() {
-          V.daily("idle");
-          go(async () => {
-            dock(bar("work", "Checking for updates", { w: 320 }));
-            await sleep(1200);
-            dock(bar("ok", "You’re up to date", { w: 270 }));
-            await sleep(1600);
-            if (S.mode === "idle" && S.step === "daily") V.daily("idle");
-          });
-        },
         login() {
           S.login = !S.login;
           if (S.step === "daily") return V.daily("settings");
@@ -5212,18 +5162,12 @@
             S.live = !S.live;
             S.model = S.pair[S.live ? 0 : 1];
           } else
-            S.set[k] = ["daily", "auto"].includes(k)
-              ? S.set[k] === false
-              : !S.set[k];
+            S.set[k] = ["auto"].includes(k) ? S.set[k] === false : !S.set[k];
           return V.daily("settings");
         }
         if (b.dataset.w) {
           S.where = b.dataset.w;
           return V.daily("settings");
-        }
-        if (b.dataset.checks) {
-          S.set.daily = b.dataset.checks === "on";
-          return V.daily("idle");
         }
         if (b.dataset.m) return V.daily(b.dataset.m);
         if (b.dataset.p) {
@@ -5345,7 +5289,7 @@
           model: "Gemini 4 Live",
           live: true,
           liveOk: true,
-          pair: ["Gemini 4 Live", "Gemini 4 Neon"],
+          pair: ["Gemini 4 Live", "Gemini 4 Hydrogen"],
         });
       /* screens:start */
       const SCREENS = [
@@ -5516,11 +5460,21 @@
             [
               "key-google",
               "API key: Google",
-              "Live model first. Says the voice goes to Google.",
+              "Free model first. Says that Google may use what you send.",
               () => {
                 at("ai");
                 A.key();
                 press("[data-k^=AIza]");
+              },
+            ],
+            [
+              "key-nvidia",
+              "API key: NVIDIA",
+              "One model, free to try. Says that NVIDIA may record what you send.",
+              () => {
+                at("ai");
+                A.key();
+                press("[data-k^=nvapi]");
               },
             ],
             [
@@ -6007,12 +5961,6 @@
               "Says where the text goes and what to leave out.",
               () => sett("inst"),
             ],
-            [
-              "settings-updates",
-              "Updates",
-              "The version, when it last checked, one button.",
-              () => sett("upd"),
-            ],
           ],
         ],
         [
@@ -6203,37 +6151,13 @@
           ],
         ],
         [
-          "Updates",
+          "After an update",
           [
             [
               "update-asks-less",
               "Fewer questions",
               "Said once to people whose earlier version saved every click.",
               () => mode("asksless"),
-            ],
-            [
-              "update-daily",
-              "Automatic updates",
-              "Names GitHub before Opensky contacts it for the first time.",
-              () => mode("checks"),
-            ],
-            [
-              "update-getting",
-              "Downloading",
-              "Never in the way. People keep working.",
-              () => mode("getting"),
-            ],
-            [
-              "update-ready",
-              "Ready to restart",
-              "Never restarts by itself.",
-              () => mode("update"),
-            ],
-            [
-              "update-manual",
-              "Can’t update itself",
-              "For a copy that runs from a disk image or an unpacked archive.",
-              () => mode("elsewhere"),
             ],
           ],
         ],

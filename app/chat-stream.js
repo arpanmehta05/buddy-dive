@@ -78,6 +78,44 @@ async function* events(body, signal) {
   }
 }
 
+// Token counts under fixed names, or null. Services differ in what they call
+// them, and nothing else in their usage report is passed on.
+function tokens(usage) {
+  if (!object(usage)) return null;
+  const count = (...names) =>
+    names
+      .map((name) => usage[name])
+      .find((value) => Number.isSafeInteger(value) && value >= 0);
+  const found = {
+    input: count("prompt_tokens", "input_tokens"),
+    output: count("completion_tokens", "output_tokens"),
+    total: count("total_tokens"),
+  };
+  const known = Object.entries(found).filter(([, n]) => n !== undefined);
+  return known.length ? Object.fromEntries(known) : null;
+}
+
+// Some services count tokens in a chunk after the finish reason. The reply has
+// already been handed over by then, so this never delays an answer or action.
+const usageWait = 1000;
+async function readUsage(stream, stop, last, onUsage) {
+  const timer = setTimeout(() => stop.abort(), usageWait);
+  timer.unref?.();
+  let found;
+  try {
+    while (!found) {
+      const { done, value } = await stream.next();
+      if (done) break;
+      found = tokens(value?.usage);
+    }
+  } catch {
+    // Without a count, the reply is just as good.
+  }
+  clearTimeout(timer);
+  stream.return().catch(() => {});
+  onUsage(found || last);
+}
+
 // A reply can hold several calls. Each piece names the call it belongs to.
 function appendTool(calls, part) {
   const index = part?.index ?? 0;
@@ -146,7 +184,16 @@ function wholeMessage(result) {
   return message;
 }
 
-async function readMessage(response, signal, onText, label = "the model") {
+// "onUsage" is optional. It gets the token counts once, or null, and possibly
+// after this returns. They never go on the message, which is sent back to the
+// service as history.
+async function readMessage(
+  response,
+  signal,
+  onText,
+  label = "the model",
+  onUsage,
+) {
   const type = response.headers?.get?.("content-type") ?? "";
   if (!/^\s*text\/event-stream\s*(?:;|$)/i.test(type)) {
     signal?.throwIfAborted();
@@ -158,17 +205,34 @@ async function readMessage(response, signal, onText, label = "the model") {
       throw Error("Invalid response from " + label + ".");
     }
     signal?.throwIfAborted();
-    return wholeMessage(result);
+    const whole = wholeMessage(result);
+    onUsage?.(tokens(result?.usage));
+    return whole;
   }
 
   const message = { role: "assistant", content: null };
   const calls = [];
-  let generation;
-  for await (const chunk of events(response.body, signal)) {
+  let generation, usage;
+  const stop = onUsage && new AbortController();
+  const stream = events(
+    response.body,
+    stop ? AbortSignal.any([stop.signal, ...(signal ? [signal] : [])]) : signal,
+  );
+  let close = () => stream.return();
+  const chunks = {
+    [Symbol.asyncIterator]: () => ({
+      next: () => stream.next(),
+      // Leaving the loop closes the stream, unless it still owes a count.
+      return: () => close(),
+    }),
+  };
+  for await (const chunk of chunks) {
     signal?.throwIfAborted();
     if (chunk?.error != null || chunk?.type === "error")
       throw Error("The model stream failed.");
     if (!Array.isArray(chunk?.choices)) invalid();
+    const counted = onUsage && tokens(chunk.usage);
+    if (counted) usage = counted;
     if (!chunk.choices.length) continue; // usage only
     if (chunk.id != null) {
       generation ??= chunk.id;
@@ -228,6 +292,11 @@ async function readMessage(response, signal, onText, label = "the model") {
         throw Error("Unsupported tool request.");
       message.tool_calls = calls;
     } else if (choice.finish_reason !== "stop") invalid();
+    if (counted) onUsage(counted);
+    else if (onUsage) {
+      close = () => ({});
+      readUsage(stream, stop, usage ?? null, onUsage).catch(() => {});
+    }
     return message;
   }
   throw new IncompleteResponseError("The model response ended early.");
@@ -236,6 +305,7 @@ async function readMessage(response, signal, onText, label = "the model") {
 module.exports = {
   events,
   readMessage,
+  tokens,
   wholeMessage,
   IncompleteResponseError,
 };

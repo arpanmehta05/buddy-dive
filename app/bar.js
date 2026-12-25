@@ -103,7 +103,7 @@ function refresh() {
       : tr("Learning · {count}/8", { count: lesson.count })
     : hasReply
       ? tr("Ask a follow-up…")
-      : hint || (prefs?.oneWindow ? tr("One window only") : tr("Ask Opensky…"));
+      : hint || (prefs?.oneWindow ? tr("One window only") : tr("Ask Buddy…"));
   closeReply.hidden = !!lesson || !hasReply || !idle || running;
   closeReply.title = tr("Close");
   closeReply.setAttribute("aria-label", closeReply.title);
@@ -146,21 +146,12 @@ function show(next, text = "") {
   announce(next === "listening" ? tr("Listening") : text);
   refresh();
 }
-let updateRequest;
-function answerUpdate(action = "dismiss") {
-  if (updateRequest === undefined) return;
-  sky.send("next", action, updateRequest);
-  updateRequest = undefined;
-}
 function closeSheet() {
-  answerUpdate();
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
   $("sheet").replaceChildren();
 }
 function openSheet(kind, ...nodes) {
-  // A replacement can arrive without first closing the old sheet.
-  answerUpdate();
   if (!$("settings").hidden) closeSettings();
   $("sheet").replaceChildren(...nodes.filter(Boolean));
   $("sheet").dataset.kind = kind;
@@ -231,25 +222,13 @@ function showReply(text) {
 }
 // A problem or a decision. The main process sends the words and names the
 // action behind each button. Nothing here can approve anything.
-function notice({
-  title,
-  text,
-  left,
-  right,
-  progress,
-  updateRequest: request,
-}) {
+function notice({ title, text, left, right }) {
   mode = "idle";
   said = "";
   const button = (kind, b) =>
     btn(kind, b.label, () => {
-      if (request !== undefined) {
-        if (request !== updateRequest) return;
-        answerUpdate(b.act);
-      }
       closeSheet();
       refresh();
-      if (request !== undefined) return;
       if (b.act === "settings") openSettings(b.page);
       else if (b.act === "mic") sky.invoke("permissions", "mic").catch(fail);
       else sky.send("next", b.act);
@@ -259,17 +238,13 @@ function notice({
     "notice",
     h("b.sh", null, title),
     h("p.sp2", { dir: "auto" }, text),
-    progress !== undefined &&
-      h(".prog", null, h("i", { style: `width:${progress}%` })),
     (left || right) && two(...buttons.filter(Boolean)),
   );
-  updateRequest = request;
   announce(title + ". " + text);
 }
 // Something to say when the bar has nothing else to show. It never covers a
 // reply, a problem or Settings, and never interrupts listening.
 let offered,
-  closing,
   settled = false;
 function offer(data = offered) {
   offered = data;
@@ -280,7 +255,6 @@ function offer(data = offered) {
   offered = undefined;
   notice(data);
   $("sheet").dataset.kind = "offer";
-  closing = data.close;
   if (data.seen) sky.send("next", data.seen);
 }
 function fail(e) {
@@ -542,9 +516,7 @@ document.onkeydown = (e) => {
   else if (lesson) sky.send("stop");
   else if (!$("sheet").hidden) {
     const { kind } = $("sheet").dataset;
-    if (kind === "notice" && updateRequest === undefined)
-      sky.send("next", "dismiss");
-    if (kind === "offer" && closing) sky.send("next", closing);
+    if (kind === "notice") sky.send("next", "dismiss");
     closeSheet();
     refresh();
   } else sky.send("hide");
@@ -563,8 +535,8 @@ function capture() {
         // The source can fail even when Windows already allows sharing.
         throw Error(
           prefs?.platform === "win32" && cause?.name === "NotReadableError"
-            ? "Opensky couldn’t see the screen. Check screen capture in Windows Settings."
-            : "Opensky couldn’t see the screen.",
+            ? "Buddy couldn’t see the screen. Check screen capture in Windows Settings."
+            : "Buddy couldn’t see the screen.",
           { cause },
         );
       });
@@ -853,18 +825,9 @@ sky.on("ui", async (name, data) => {
       refresh();
       break;
     case "offer":
-      // Nothing to offer any more, for example after a rejected update.
+      // Nothing to offer any more.
       if (!data && $("sheet").dataset.kind === "offer") closeSheet();
       offer(data ?? null);
-      break;
-    case "update":
-      // Progress stays where it is. Closing it doesn't stop the download.
-      if ($("sheet").dataset.kind === "update")
-        $("sheet").querySelector(".prog i").style.width = data.percent + "%";
-      else if (!data.percent) {
-        notice({ ...data, progress: 0 });
-        $("sheet").dataset.kind = "update";
-      }
       break;
     case "reset":
       reset();
