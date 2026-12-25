@@ -181,7 +181,10 @@ class Presence {
       arguments: (app.isPackaged ? "" : `"${app.getAppPath()}" `) + "--" + id,
       title,
       description: title,
-      iconPath: process.execPath,
+      // From source, the program is Electron, and so is its icon.
+      iconPath: app.isPackaged
+        ? process.execPath
+        : path.join(__dirname, "../assets/icon.ico"),
       iconIndex: 0,
     });
     app.setUserTasks([

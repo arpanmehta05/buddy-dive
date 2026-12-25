@@ -11,6 +11,7 @@ const {
   ready,
   transcribe,
   usePackagedWhisper,
+  whisperNotBuilt,
   expectLanguages,
   WhisperUnavailable,
 } = require("../app/local-services");
@@ -575,4 +576,16 @@ test("an answer without language figures falls back to automatic, without hints"
       report: false,
     });
   }
+});
+
+// Keep this last. Buddy can't become built again while it runs.
+test("without a built speech program, Buddy says how to build it", async () => {
+  usePackagedWhisper(null);
+  whisperNotBuilt();
+  const refused = async () => {
+    throw TypeError("fetch failed");
+  };
+  await assert.rejects(ready("whisper", refused), /run “npm run whisper”/);
+  // Someone's own server still works.
+  await ready("whisper", async () => Response.json({ status: "ok" }));
 });

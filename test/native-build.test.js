@@ -66,3 +66,29 @@ test("Windows ARM builds use the portable Clang toolset and no x86 instructions"
     assert.deepEqual(serverBuilds(target, "darwin", "arm64"), { [target]: [] });
   }
 });
+
+test("Visual Studio's own CMake is found when none is on the PATH", () => {
+  const { findCmake } = require("../scripts/native-build");
+  const x86 = "C:\\Program Files (x86)";
+  const bundled =
+    x86 +
+    "\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\IDE" +
+    "\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe";
+  const files = [bundled];
+  const exists = (path) =>
+    files.some((file) => file === path || file.startsWith(path + "\\"));
+  const list = (dir) => [
+    ...new Set(
+      files
+        .filter((file) => file.startsWith(dir + "\\"))
+        .map((file) => file.slice(dir.length + 1).split("\\")[0]),
+    ),
+    "Installer",
+  ];
+  const roots = ["C:\\Program Files", x86];
+  assert.equal(findCmake(roots, exists, list), bundled);
+  const own = "C:\\Program Files\\CMake\\bin\\cmake.exe";
+  files.push(own);
+  assert.equal(findCmake(roots, exists, list), own);
+  assert.equal(findCmake(["D:\\Nowhere"], exists, list), null);
+});

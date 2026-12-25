@@ -90,7 +90,7 @@ function start(
             sent(event) { bar = event.sender; bar.webContents = bar;
               bar.isDestroyed = () => false; toBar = (...args) => bar.said.push(args); },
           };`,
-        ["require", "process", "initial"],
+        ["require", "process", "initial", "__dirname"],
         { filename },
       )(
         (name) => {
@@ -99,6 +99,7 @@ function start(
         },
         { platform: "win32", env: processEnv, argv: [] },
         config,
+        path.dirname(filename),
       );
     },
   };
@@ -408,4 +409,18 @@ test("with only a key in .env, the first request waits until people know what is
   api.sent(event);
   await main.handlers.voice(event);
   assert.doesNotMatch(JSON.stringify(bar.said), /Before your first/);
+});
+
+test("every window on Windows shows Buddy's icon, not Electron's", (t) => {
+  const main = start(t);
+  main.boot();
+  const icons = [];
+  main.app.emit(
+    "browser-window-created",
+    {},
+    { setIcon: (file) => icons.push(file) },
+  );
+  assert.equal(icons.length, 1);
+  assert.equal(path.basename(icons[0]), "icon.png");
+  assert.ok(fs.existsSync(icons[0]));
 });

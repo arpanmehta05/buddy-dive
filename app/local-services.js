@@ -14,8 +14,13 @@ function endpoint(name, env = process.env) {
 }
 // The speech server packaged with Opensky. Without it, people run their own.
 let packaged = null;
+let unbuilt = false;
 function usePackagedWhisper(server) {
   packaged = server;
+}
+// Buddy runs from its source and nobody has built the speech server yet.
+function whisperNotBuilt() {
+  unbuilt = true;
 }
 function canPreviewSpeech(intervalMs) {
   // The packaged server transcribes silence at startup. Use its time until
@@ -124,7 +129,9 @@ async function ready(name, request = fetch, signal) {
     throw new WhisperUnavailable(
       error.name === "TimeoutError"
         ? "whisper-server at {url} timed out. Wait for the model to load, then refresh."
-        : "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.",
+        : unbuilt
+          ? "Voice isn’t set up yet. In Buddy’s folder, run “npm run whisper”, then start Buddy again. You can still type."
+          : "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.",
     );
   });
   if (name === "whisper") {
@@ -378,6 +385,7 @@ async function transcribe(wav, request, signal, language, tr) {
 module.exports = {
   WhisperUnavailable,
   usePackagedWhisper,
+  whisperNotBuilt,
   expectLanguages,
   canPreviewSpeech,
   studioId,

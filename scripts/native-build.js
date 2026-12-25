@@ -4,7 +4,7 @@ const { spawnSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const { availableParallelism, tmpdir } = require("node:os");
-const { join } = require("node:path");
+const { join, win32 } = require("node:path");
 
 const { forArm } = require("../app/whisper");
 
@@ -18,14 +18,44 @@ const arch = ported ? "arm64" : process.arch;
 // These match electron-builder's ${os} and ${arch}.
 const os = { darwin: "mac", win32: "win" }[platform];
 const digest = (data) => createHash("sha256").update(data).digest("hex");
+// Visual Studio brings its own CMake without adding it to the PATH, and an open
+// terminal doesn't notice a new one until it's reopened.
+function findCmake(roots, exists = fs.existsSync, list = fs.readdirSync) {
+  const inside = (dir) => (exists(dir) ? list(dir) : []);
+  for (const root of roots) {
+    const own = win32.join(root, "CMake/bin/cmake.exe");
+    if (exists(own)) return own;
+    const studio = win32.join(root, "Microsoft Visual Studio");
+    for (const year of inside(studio).filter((name) => /^\d+$/.test(name)))
+      for (const edition of inside(win32.join(studio, year))) {
+        const cmake = win32.join(
+          ...[studio, year, edition, "Common7/IDE/CommonExtensions/Microsoft"],
+          "CMake/CMake/bin/cmake.exe",
+        );
+        if (exists(cmake)) return cmake;
+      }
+  }
+  return null;
+}
 function run(program, args, cwd) {
+  if (
+    program === "cmake" &&
+    platform === "win32" &&
+    spawnSync(program, ["--version"]).error?.code === "ENOENT"
+  )
+    program =
+      findCmake(
+        [process.env.ProgramFiles, process.env["ProgramFiles(x86)"]].filter(
+          Boolean,
+        ),
+      ) ?? program;
   const { status, signal, error } = spawnSync(program, args, {
     cwd,
     stdio: "inherit",
   });
   if (error?.code === "ENOENT")
     throw Error(
-      `${program} is required to build Opensky's servers. Install Git, CMake and a C++ toolchain (Xcode Command Line Tools or Visual Studio Build Tools).`,
+      `${program} is missing, so voice can't be built yet. Install Git, CMake and a C++ toolchain (Xcode Command Line Tools or Visual Studio Build Tools). docs/buddy/HOW-IT-WORKS.md has the commands.`,
     );
   if (error) throw error;
   if (signal) throw Error(`${program} stopped by ${signal}.`);
@@ -166,6 +196,7 @@ module.exports = {
   os,
   platform,
   ported,
+  findCmake,
   windowsOptions,
   serverBuilds,
 };

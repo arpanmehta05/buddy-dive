@@ -74,6 +74,7 @@ const {
   transcribe,
   endpoint,
   usePackagedWhisper,
+  whisperNotBuilt,
   expectLanguages,
   WhisperUnavailable,
 } = require("./local-services");
@@ -298,7 +299,7 @@ function packagedWhisper() {
   });
   server.incomplete = !server.available();
   // From source, people may not have built it. An installed app always has it.
-  if (server.incomplete && !app.isPackaged) return;
+  if (server.incomplete && !app.isPackaged) return whisperNotBuilt();
   whisper = server;
   usePackagedWhisper(server);
 }
@@ -4039,6 +4040,11 @@ async function run(input, command) {
     if (token === epoch) stop(e.message);
   }
 }
+// Started from its source, every window would show Electron's icon instead.
+if (windows)
+  app.on("browser-window-created", (event, win) =>
+    win.setIcon(path.join(__dirname, "../assets/icon.png")),
+  );
 function windowFor(file, options) {
   const type = mac ? "panel" : driver.windowTypes?.[file];
   const win = new BrowserWindow({

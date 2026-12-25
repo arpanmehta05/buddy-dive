@@ -809,6 +809,8 @@ const korean = {
 
   "whisper-server at {url} timed out. Wait for the model to load, then refresh.":
     "{url}의 whisper-server 응답 시간이 초과되었습니다. 모델이 로드되면 새로고침하세요.",
+  "Voice isn’t set up yet. In Buddy’s folder, run “npm run whisper”, then start Buddy again. You can still type.":
+    "음성이 아직 설정되지 않았습니다. Buddy 폴더에서 “npm run whisper”를 실행한 다음 Buddy를 다시 시작하세요. 입력은 계속할 수 있습니다.",
   "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.":
     "{url}의 whisper-server에 연결할 수 없습니다. 이 컴퓨터에서 서버를 시작하세요. 텍스트 입력은 계속 사용할 수 있습니다.",
   "The service at {url} did not report ready. Check the whisper-server port and model.":
@@ -1648,6 +1650,8 @@ const simplifiedChinese = {
 
   "whisper-server at {url} timed out. Wait for the model to load, then refresh.":
     "本机 whisper-server（{url}）响应超时。请等待模型加载完成后再刷新。",
+  "Voice isn’t set up yet. In Buddy’s folder, run “npm run whisper”, then start Buddy again. You can still type.":
+    "语音功能还没有设置好。请在 Buddy 的文件夹中运行“npm run whisper”，然后重新启动 Buddy。你仍然可以打字。",
   "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.":
     "无法连接本机的 whisper-server（{url}）。请先在这台电脑上启动服务。仍可输入文字。",
   "The service at {url} did not report ready. Check the whisper-server port and model.":
@@ -2530,6 +2534,8 @@ const traditionalChinese = {
 
   "whisper-server at {url} timed out. Wait for the model to load, then refresh.":
     "本機 whisper-server（{url}）回應逾時。請等模型載入完成後再重新整理。",
+  "Voice isn’t set up yet. In Buddy’s folder, run “npm run whisper”, then start Buddy again. You can still type.":
+    "語音功能還沒有設定好。請在 Buddy 的資料夾中執行「npm run whisper」，然後重新啟動 Buddy。你仍然可以打字。",
   "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.":
     "無法連線至本機的 whisper-server（{url}）。請先在這台電腦上啟動服務。仍可輸入文字。",
   "The service at {url} did not report ready. Check the whisper-server port and model.":
