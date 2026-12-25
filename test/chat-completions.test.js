@@ -560,3 +560,62 @@ test("steps that weren’t sent don’t count as repeated", async () => {
   assert.equal(ran, 4);
   assert.deepEqual(done, ["Done."]);
 });
+
+test("a busy Google is asked again a few times, and Stop ends the wait", async () => {
+  const { Google } = require("../app/openai");
+  const { Nvidia } = require("../app/nvidia");
+  assert.deepEqual(Nvidia.busyWaits, Google.busyWaits);
+  const setup = (waits, reply) => {
+    class Quick extends Google {
+      static busyWaits = waits;
+    }
+    const log = { sent: [], done: [], errors: [], acted: 0 };
+    const callbacks = {
+      model: "gemini-4-hydrogen",
+      preferences: "",
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "data:image/jpeg;base64,AA==",
+      act: async () => void log.acted++,
+      done: (text) => log.done.push(text),
+      error: (text) => log.errors.push(text),
+    };
+    log.client = new Quick("", callbacks, async (_, { body }) => {
+      log.sent.push(body);
+      return reply(log.sent.length);
+    });
+    return log;
+  };
+  const busy = () => new Response("busy", { status: 503 });
+  const answer = () =>
+    Response.json({ choices: [{ message: { content: "Hello" } }] });
+
+  const recovered = setup([1, 1, 1], (n) => (n < 3 ? busy() : answer()));
+  await recovered.client.ask("Hi");
+  assert.deepEqual(recovered.done, ["Hello"]);
+  assert.equal(recovered.sent.length, 3);
+  assert.equal(new Set(recovered.sent).size, 1);
+
+  const full = setup([1, 1, 1], busy);
+  await full.client.ask("Hi");
+  assert.equal(full.sent.length, 4);
+  assert.deepEqual(full.errors, [
+    "Google is too busy right now. Wait a minute, then try again.",
+  ]);
+
+  // Other errors are final.
+  const refused = setup([1], () => new Response("", { status: 500 }));
+  await refused.client.ask("Hi");
+  assert.equal(refused.sent.length, 1);
+
+  const stopped = setup([60_000], busy);
+  const asked = stopped.client.ask("Hi");
+  while (!stopped.sent.length) await new Promise(setImmediate);
+  await new Promise(setImmediate);
+  stopped.client.interrupt();
+  await asked;
+  assert.equal(stopped.sent.length, 1);
+  assert.deepEqual([stopped.errors, stopped.done], [[], []]);
+  assert.equal(recovered.acted + full.acted + stopped.acted, 0);
+});

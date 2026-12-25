@@ -1,4 +1,5 @@
 const { conversation } = require("./conversation");
+const { setTimeout: delay } = require("node:timers/promises");
 const { Speech, noTranscript } = require("./speech");
 const { readMessage, IncompleteResponseError } = require("./chat-stream");
 const { quickInstructions: instructions } = require("./realtime");
@@ -240,23 +241,42 @@ class ChatCompletions {
           turn.signal,
           AbortSignal.timeout(90000),
         ]);
-        call = observeCall(this.modelCall, ++this.calls);
-        const res = await this.request(endpoint, {
-          method: "POST",
-          redirect: "error",
-          signal: requestSignal,
-          headers: {
-            ...(this.key ? { Authorization: "Bearer " + this.key } : {}),
-            "Content-Type": "application/json",
-            ...this.constructor.headers,
-          },
-          body: JSON.stringify(this.payload(messages, dialogue)),
-        }).catch((e) => {
-          call.end(over(), problemOf(e, "network"));
-          throw Error(this.failure(e));
-        });
+        const body = JSON.stringify(this.payload(messages, dialogue));
+        const { busyWaits = [] } = this.constructor;
+        let res;
+        // A busy service didn't look at the request, so the same one can go
+        // again. This never repeats a click or typing.
+        for (let tries = 0; ; tries++) {
+          call = observeCall(this.modelCall, ++this.calls);
+          res = await this.request(endpoint, {
+            method: "POST",
+            redirect: "error",
+            signal: requestSignal,
+            headers: {
+              ...(this.key ? { Authorization: "Bearer " + this.key } : {}),
+              "Content-Type": "application/json",
+              ...this.constructor.headers,
+            },
+            body,
+          }).catch((e) => {
+            call.end(over(), problemOf(e, "network"));
+            throw Error(this.failure(e));
+          });
+          if (res.status !== 503 || tries >= busyWaits.length) break;
+          call.end(over(), { error: "http", http: res.status });
+          await res.body?.cancel().catch(() => {});
+          await delay(busyWaits[tries], undefined, { signal: requestSignal });
+        }
         if (!res.ok) {
           call.end(over(), { error: "http", http: res.status });
+          if (res.status === 503 && busyWaits.length) {
+            const busy =
+              "{provider} is too busy right now. Wait a minute, then try again.";
+            throw Error(
+              this.tr?.(busy, { provider: label }) ??
+                busy.replace("{provider}", label),
+            );
+          }
           throw Error(
             {
               401: "Check your " + label + " API key.",

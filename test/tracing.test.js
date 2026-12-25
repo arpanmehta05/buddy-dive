@@ -510,7 +510,7 @@ test("failures say what kind they are", async () => {
   for (const [request, error] of [
     [reply(new Response("private", { status: 401 })), "auth"],
     [reply(new Response("private", { status: 429 })), "rate_limit"],
-    [reply(new Response("private", { status: 503 })), "server"],
+    [reply(new Response("private", { status: 502 })), "server"],
     [reply(new Response("private")), "invalid_reply"],
     [reply(sse()), "incomplete"],
     [async () => Promise.reject(Error("private")), "network"],

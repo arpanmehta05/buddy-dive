@@ -105,6 +105,7 @@ class OpenAI extends WhisperGateway {
 class Google extends WhisperGateway {
   static stream = true;
   static label = "Google";
+  static busyWaits = [1000, 3000, 6000];
   static endpoint =
     "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
   options() {

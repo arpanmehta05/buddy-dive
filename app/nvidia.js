@@ -4,6 +4,7 @@ const { WhisperGateway } = require("./vercel");
 class Nvidia extends WhisperGateway {
   static stream = true;
   static label = "NVIDIA";
+  static busyWaits = [1000, 3000, 6000];
   static endpoint = "https://integrate.api.nvidia.com/v1/chat/completions";
   options() {
     return { reasoning_effort: "low" };
