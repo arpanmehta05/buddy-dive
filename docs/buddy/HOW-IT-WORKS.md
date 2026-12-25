@@ -38,7 +38,7 @@ Buddy is based on [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal 
 3. Run these lines one at a time:
 
    ```bat
-   git clone -b buddy-setup https://github.com/arpanmehta05/buddy-dive-.git
+   git clone https://github.com/arpanmehta05/buddy-dive-.git
    cd buddy-dive-
    npm ci --ignore-scripts
    node node_modules/electron/install.js
@@ -58,14 +58,21 @@ Buddy is based on [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal 
 
 You do this once. It builds the speech program and downloads a 60 MB speech model.
 
-1. Install [CMake](https://cmake.org/download/). Choose the option that adds it to PATH.
-2. Install [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) and tick **Desktop development with C++**. This is a big download.
-3. Close Command Prompt, open it again, go back to the `buddy-dive-` folder and run:
+1. Run this in the terminal. It installs Microsoft's free build tools, with everything Buddy needs. It is a download of several GB, so it takes a while. Say **Yes** when Windows asks for permission.
+
+   ```bat
+   winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+   ```
+
+2. In the project folder, run:
 
    ```bat
    npm run whisper
-   npm start
    ```
+
+   Wait for "Speech recognition built". This takes a few minutes.
+
+3. Close Buddy and start it again with `npm start`.
 
 ## Set up on a Mac
 
@@ -81,7 +88,7 @@ You need macOS 13 or newer.
 3. Run these lines one at a time:
 
    ```sh
-   git clone -b buddy-setup https://github.com/arpanmehta05/buddy-dive-.git
+   git clone https://github.com/arpanmehta05/buddy-dive-.git
    cd buddy-dive-
    npm ci --ignore-scripts
    node node_modules/electron/install.js
@@ -167,7 +174,7 @@ Buddy reads `.env` from this folder or from the project folder. Never share that
 | "Request failed. Check your network and API key." | Check the key and your internet. Then look in `hosts.log`: a line that ends with `blocked` means the network lock refused that server |
 | The shortcut does nothing | Another app may use Ctrl+Space. Open Buddy from the menu bar (Mac) or the tray (Windows) and change the shortcut in Settings |
 | Buddy cannot see or click on a Mac | Check step 7 of the Mac setup |
-| Voice is missing | Run `npm run whisper` again and read the last lines |
+| "Voice isn't set up yet" | Follow the offline voice section for your computer. If you did, run `npm run whisper` again and read the last lines |
 | Too many requests | You reached the free limit. Wait, or use the other AI |
 
 ## Get the newest version

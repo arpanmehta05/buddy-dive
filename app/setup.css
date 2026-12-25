@@ -25,9 +25,6 @@
   position: absolute;
   transition: opacity var(--motion-arrive);
 }
-.bright #scrim {
-  opacity: 0;
-}
 #win::after {
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px var(--color-line);
@@ -155,12 +152,6 @@ h1 {
   bottom: auto;
   top: 56px;
 }
-.bright .copy h1 {
-  color: var(--color-on-light);
-}
-.bright .copy .sub {
-  color: var(--color-on-light-2);
-}
 .foot {
   align-items: center;
   bottom: 24px;
@@ -182,10 +173,6 @@ h1 {
 .foot .btn:disabled {
   box-shadow: none;
 }
-.bright .foot .btn.pri {
-  background: var(--color-accent);
-  color: var(--color-text);
-}
 .rnd.back {
   height: 38px;
   width: 38px;
@@ -195,10 +182,6 @@ h1 {
 }
 .win .rnd.back {
   border-radius: var(--radius-pill);
-}
-.bright .rnd.back {
-  background: color-mix(in srgb, var(--color-on-light) 12%, transparent);
-  color: var(--color-on-light);
 }
 .stage {
   display: grid;
@@ -287,16 +270,15 @@ h1 {
 
 /* Things to say */
 .paper {
-  background: var(--color-primary);
+  background: var(--color-surface-solid);
   border-radius: var(--radius-tile);
   box-shadow: 0 30px 60px -20px var(--color-shadow);
-  color: var(--color-on-light);
+  color: var(--color-text);
   display: block;
   overflow: hidden;
 }
 .paper h2 {
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--color-on-light) 10%, transparent);
+  border-bottom: 1px solid var(--color-line);
   font-size: var(--size-lead);
   font-weight: 640;
   padding: 13px 20px;
@@ -325,7 +307,7 @@ h1 {
   letter-spacing: -0.01em;
 }
 .say p {
-  color: var(--color-on-light-2);
+  color: var(--color-text-2);
   font-size: var(--size-caption);
   margin-top: 1px;
 }
@@ -491,14 +473,14 @@ h1 {
 .kc {
   background: linear-gradient(
     175deg,
-    var(--color-primary),
+    var(--color-accent),
     var(--color-key-face)
   );
   border-radius: var(--radius-sheet);
   box-shadow:
     0 14px 0 var(--color-key-side),
     0 40px 50px -8px var(--color-shadow);
-  color: var(--color-on-light);
+  color: var(--color-text);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -555,9 +537,9 @@ h1 {
 }
 .sum > * {
   align-items: center;
-  background: color-mix(in srgb, var(--color-primary) 76%, transparent);
+  background: color-mix(in srgb, var(--color-surface-solid) 76%, transparent);
   border-radius: var(--radius-card);
-  color: var(--color-on-light);
+  color: var(--color-text);
   display: flex;
   font-size: var(--size-label);
   font-weight: 570;
@@ -566,14 +548,18 @@ h1 {
   padding: 7px 16px 7px 11px;
 }
 .sum button {
-  background: color-mix(in srgb, var(--color-warn) 30%, var(--color-primary));
+  background: color-mix(
+    in srgb,
+    var(--color-warn) 30%,
+    var(--color-surface-solid)
+  );
 }
 .sum u {
   text-underline-offset: 3px;
 }
 .tog {
   align-items: center;
-  color: var(--color-on-light);
+  color: var(--color-text);
   display: flex;
   font-size: var(--size-label);
   font-weight: 550;

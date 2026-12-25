@@ -180,7 +180,7 @@ One large card with the recommendation, 1.12 times as wide as the three beside i
 
 `.card` · see `access`, `local`
 
-Holds rows in setup. Corner `sheet`, 24 padding at the sides, translucent night blue over the sky. Never put a card in a card.
+Holds rows in setup. Corner `sheet`, 24 padding at the sides, translucent forest green over the sky. Never put a card in a card.
 
 ## Key or address field
 
@@ -228,7 +228,7 @@ One chip for each thing that’s on. Something that’s off is an amber button w
 | Text | `body` 600 | `label` 600 | `label` or `caption` 600 |
 | Padding | 22 | 12 | 13 to 16 |
 
-Corner `pill`, which becomes 8 on Windows. The main button is white with `on-light` text. In daylight it’s `accent` with white text. Pressed: 97% size. Disabled: `fill` with half-strength text, and the reason is visible nearby. While working, it keeps its width and changes its words.
+Corner `pill`, which becomes 8 on Windows. The main button is `accent` with white text. Pressed: 97% size. Disabled: `fill` with half-strength text, and the reason is visible nearby. While working, it keeps its width and changes its words.
 
 ## Text link
 

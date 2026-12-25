@@ -134,7 +134,6 @@ function go(next, problem = "") {
   step = next;
   if (next !== "access" || problem) accessChecked = false;
   scene.climb(heights[next]);
-  $("win").classList.toggle("bright", next === "ready");
   rail();
   sky.send("step", next);
   screens[next]();
