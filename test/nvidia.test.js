@@ -92,7 +92,7 @@ test("both free options say that the service may keep what it sees", () => {
 
 test("the terminal version works with Google and NVIDIA too", () => {
   const env = { GEMINI_API_KEY: "google", NVIDIA_API_KEY: "nvapi-sample" };
-  assert.equal(selectProvider({}, env).model, "gemini-4-hydrogen");
+  assert.equal(selectProvider({}, env).model, "gemini-3.5-flash-lite");
   const named = selectProvider({}, { ...env, BUDDY_PROVIDER: "nvidia" });
   assert.equal(named.Client, Nvidia);
   assert.equal(named.key, "nvapi-sample");

@@ -510,7 +510,7 @@ test("failures say what kind they are", async () => {
   for (const [request, error] of [
     [reply(new Response("private", { status: 401 })), "auth"],
     [reply(new Response("private", { status: 429 })), "rate_limit"],
-    [reply(new Response("private", { status: 503 })), "server"],
+    [reply(new Response("private", { status: 502 })), "server"],
     [reply(new Response("private")), "invalid_reply"],
     [reply(sse()), "incomplete"],
     [async () => Promise.reject(Error("private")), "network"],
@@ -522,8 +522,9 @@ test("failures say what kind they are", async () => {
     const { tracing, spans } = setup();
     await new Google("", tracing.wrap(calls()), request).ask("Hello");
     await tracing.flush(500);
-    assert.equal(spans().length, 2);
-    for (const span of spans()) {
+    // A full model hands over to two others first.
+    assert.equal(spans().length, error === "rate_limit" ? 4 : 2);
+    for (const span of [spans()[0], spans().at(-1)]) {
       assert.equal(fields(span)["metadata.error"], error);
       assert.equal(span.status.code, 2);
     }

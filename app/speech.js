@@ -69,6 +69,8 @@ function noTranscript(client, pending) {
 // Give a speaker a full second to pick up the sentence, plus a little room
 // for the beginning of the next word to register.
 const thinkingBlocks = 60;
+// Enough after words that sound like a whole request.
+const wholeBlocks = 45;
 const onsetBlocks = 4;
 const previewBlocks = 15;
 // Less sound than this, without any words in it, wasn't somebody speaking.
@@ -99,7 +101,13 @@ class Speech {
   }
   // `complete` says whether these words are a whole built-in command. It must
   // not act on them.
-  useLocalTranscription(recognize, onPartial, complete = () => false) {
+  useLocalTranscription(
+    recognize,
+    onPartial,
+    complete = () => false,
+    soundsWhole = () => false,
+  ) {
+    this.soundsWhole = soundsWhole;
     this.pauseBlocks = 13;
     this.recognize = recognize;
     this.onPartial = onPartial;
@@ -242,7 +250,11 @@ class Speech {
     if (!pending.settled || pending.stale) return;
     const { text, error, last } = pending;
     if (text) {
-      if (this.complete(text)) this.end();
+      if (
+        this.complete(text) ||
+        (this.quiet >= wholeBlocks && this.soundsWhole(text))
+      )
+        this.end();
     } else if (last || error?.cause?.name === "TimeoutError") this.end();
     else this.hear(true);
   }

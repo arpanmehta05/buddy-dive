@@ -654,7 +654,7 @@ app
     // The free model comes first. It gets no sound, only words and pictures.
     await check('prefs.provider === "google"');
     const free = await prefs();
-    assert.equal(free.model, "gemini-4-hydrogen");
+    assert.equal(free.model, "gemini-3.5-flash-lite");
     assert.equal(free.hears, "here");
     // A live conversation is a choice somebody makes in Settings.
     await run(

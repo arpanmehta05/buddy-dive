@@ -237,7 +237,7 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | Key from | Starts with | Live conversation |
 | --- | --- | --- |
 | OpenAI | GPT-6.1 Terra | GPT Realtime 2.1 |
-| Google | Gemini 4 Hydrogen, which is free. Google may use what you send to improve its products | Gemini 4 Live or 3.8 Live |
+| Google | Gemini 3.5 Flash-Lite, which is quick and free. Google may use what you send to improve its products | Gemini 4 Live or 3.8 Live |
 | NVIDIA | Nemotron 3.5 Super VL, free to try. NVIDIA may record what you send | – |
 | OpenRouter | GPT-6.1 Terra | Gemini 3.8 Live |
 | Vercel AI Gateway | GPT-6.1 Terra | – |
@@ -261,7 +261,7 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
 | **AI-4** | Keys are encrypted by your system. If it can’t do that, Opensky doesn’t save the key. |
 | **AI-5** | Opensky never switches to another AI by itself, and a failed ChatGPT request never turns into API charges. Before anybody chose one, a key in the environment or the `.env` file counts as the choice: the one that `BUDDY_PROVIDER` names, or else the first of Google, OpenAI, OpenRouter, Vercel, DeepSeek, TrustedRouter and NVIDIA. A name it doesn’t know chooses nothing. If that service is Google or NVIDIA, Buddy says once that it may keep your screen and text, and sends the first request only after **Continue**. A Google key alone never starts a live conversation. |
-| **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
+| **AI-6** | Switching AI turns off **Share button names**, except that Google starts with it on. It also changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
 | **AI-7** | A broken entry in ChatGPT’s list doesn’t hide the other models. On your own server, neither does one that refuses your key, unless all the models Opensky tests refuse it. When you change ChatGPT models in Settings, Opensky checks that your account offers the new model for pictures. If the check fails, you keep the current model. For loopback, private IP and `.local` addresses, browsing the list makes no model requests. **Continue** in setup and a new selection in **More models** check just the chosen model. For other addresses, Opensky checks up to four models while fetching the list. Checks use a tiny test picture, never your screen. Setup disables listed models that fail the picture test. If the server doesn’t support listing models, you can enter a name. That model must return a usable answer. If it answers but vision is uncertain, Opensky warns you before you choose it. A refused key or network failure still needs to be resolved first. |
 | **AI-8** | HTTP works only for loopback addresses, private network IP addresses and device names such as `studio.local`. Opensky warns before using unencrypted HTTP on the network. Other hostnames require HTTPS even if they resolve to private addresses. |
 | **AI-9** | You can continue setup or press **Cancel** while the local model downloads or is checked. **Resume** keeps the bytes already downloaded. If the connection drops, the download carries on by itself where it was. It stops and says so when nothing more arrives after four more tries within a minute or so, or right away if nothing arrived at all. If a download exceeds the expected size, Opensky discards the partial file and starts from the beginning next time. Only completed files reduce the space required. Opensky checks each file against a built-in fingerprint before use and deletes a file that doesn’t match. If you press **Stop** while the model starts, Opensky discards the pending request. |
@@ -270,6 +270,8 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | **AI-12** | A slow or busy internet connection can still download the private model and reach the online services. Opensky gives each address of a server up to a second to answer before it tries the next one. |
 | **AI-13** | If the private AI needs more than 30 seconds for a picture of your screen, it gets smaller ones until you restart Opensky. That takes less than half the time, but small print is harder for it to read. |
 | **AI-14** | Downloads and online services use the proxy that’s set on your computer, as your browser does. That includes programs such as V2Ray in “system proxy” mode. Opensky notices when you turn them on or off. A server on this computer is always reached directly, and so is one on your network without a secure connection. |
+| **AI-15** | When Google or NVIDIA says it’s too busy (503), Buddy sends the same request again up to three times, over about ten seconds. Stop ends the wait. A click or typing is never repeated. If a Google model is too busy or has no free requests left (429), Buddy goes on at once with Gemini 3.5 Flash-Lite or 3.1 Flash-Lite, with the same key, and stays with it for that conversation. It never switches to another company. |
+| **AI-16** | Someone who has the earlier Google default, Gemini 4 Hydrogen, moves to Gemini 3.5 Flash-Lite once, with **Share button names** on. Whatever they choose after that stays. |
 
 ### Screens
 
@@ -425,7 +427,7 @@ On Linux, setup checks for Whisper on this computer. It checks again when you re
 
 **Why it feels quick.** Opensky starts turning your words into text during the short pause at the end of your sentence. If you keep talking, it throws that away and waits. A built-in command such as “Scroll down” can run in [about a quarter of a second](docs/fast-voice.md).
 
-**When it thinks you’re done.** A whole local shortcut such as “Scroll down” can run after 0.26 seconds of quiet. For longer requests Opensky gives you 1.2 seconds to find the next word. If the AI gets a voice clip directly, Opensky waits 1.2 seconds, or 0.9 seconds with ChatGPT’s **Fast** mode.
+**When it thinks you’re done.** A whole local shortcut such as “Scroll down” can run after 0.26 seconds of quiet. For longer requests Opensky gives you 1.2 seconds to find the next word. If your words are a whole click, such as “Click the second profile”, it’s 0.9 seconds. If the AI gets a voice clip directly, Opensky waits 1.2 seconds, or 0.9 seconds with ChatGPT’s **Fast** mode.
 
 **Changing your mind while it works.** Say what you want instead. When speech is turned into text on your computer, Opensky stops the earlier request as soon as it recognizes a word, not at the first sound. A door, a cough or a keyboard doesn’t interrupt it. Until it knows what a sound was, it doesn’t start the next step.
 
@@ -562,7 +564,7 @@ On Windows, the first command after choosing a screen or pressing **Carry on** c
 | **SEE-4** | Pictures for the AI are never saved to disk by Opensky. |
 | **SEE-5** | While a question is open, no new picture goes to the AI. |
 | **SEE-6** | Opensky’s own pointer isn’t in the pictures. |
-| **SEE-7** | Opensky can read the names of visible buttons in the target window on the shared screen. The names stay on your computer unless you turn on **Share button names**. Which box has the keyboard, where it is and whether a control is checked, selected or expanded stay on your computer even with sharing on. Opensky never reads what’s inside text or password fields. |
+| **SEE-7** | Opensky can read the names of visible buttons in the target window on the shared screen. The names stay on your computer unless **Share button names** is on. It starts on with Google and off with every other AI. Which box has the keyboard, where it is and whether a control is checked, selected or expanded stay on your computer even with sharing on. Opensky never reads what’s inside text or password fields. |
 | **SEE-8** | A close-up is a read-only step. Up to three per request, each between 1% and 50% of each display dimension. Only the crop goes to the same connection for that step. If that part of the screen has changed since the AI saw it, the crop is discarded and the AI gets the whole screen again instead. No extra labels, files or clipboard writes. |
 | **SEE-9** | The full image used for safety checks and the crop come from one capture. Map the next point back to the shared screen, check the target and ask as usual. No input if the display changes or the point falls outside the crop. |
 
@@ -598,6 +600,8 @@ On Windows, a button or link can briefly redraw during a typed or spoken request
 
 Some Windows buttons can only be clicked with a mouse. When Windows identifies one of these buttons and no direct press was sent, Opensky can click once after checking the foreground window, button and picture again.
 
+**Click something by its name.** Say or type “Click Compose”. If exactly one visible control in the active window has that name, Opensky clicks it without asking an AI, with the same checks and questions as any other click. If the name isn’t there, fits more than one control, or the window has too many to be sure, your AI looks at the screen instead.
+
 With **Share button names** on, your AI can pick a control directly from the current picture’s list. Opensky checks the same control in the same window and asks as usual. If a button chosen this way doesn’t support a direct press, Opensky pauses.
 
 When checking whether a maximized window fits on the shared screen, Opensky can leave out an invisible resize border that Windows identifies. More than half of the visible window and the whole box receiving the keys must be on that screen.
@@ -631,7 +635,7 @@ The Windows helper that checks where keys go stays ready between requests. **Sto
 | **ACT-11** | When the app reports a clear state before a single click, the same checkbox or switch must toggle, tab or radio button must be selected, or submenu must open or close. If Opensky can’t confirm that, it skips the remaining steps. After clicking an unselected tab as the last step, Opensky waits briefly for the document to appear before showing the AI the new view. |
 | **ACT-12** | When Opensky knows which Mac or Windows app a launch will bring forward, it waits for that app and checks again before the next input. A different app coming forward can’t release the input. |
 | **ACT-13** | Each model response can use its screen once. A newer observation or Stop invalidates the previous one, even if the pixels match. A click after a click, typing, shortcut, scroll or app launch needs a new view, so a batch with one runs only up to it (RUN-2). Reject any other invalid batch as a whole before input. For the first spoken action in Gemini Live, compare the target with the picture available when the request began, even if newer video has arrived. |
-| **ACT-14** | With **Share button names** on, a full view can include up to 48 one-use references. A click by reference must be the only step, with no coordinates. Recheck the original control after approval and just before input. A missing, ambiguous, changed or unsupported target stops the action. Never retry it as a click at a point. |
+| **ACT-14** | With **Share button names** on, a full view can include up to 96 one-use references. A click by reference must be the only step, with no coordinates. Recheck the original control after approval and just before input. A missing, ambiguous, changed or unsupported target stops the action. Never retry it as a click at a point. |
 | **ACT-15** | After an AI scroll, look for movement in the requested direction near the pointer. On Linux, check for Stop and a change of window before and after each result capture. Where the mouse goes after the scroll doesn’t matter. After typing, check the field when its location is known. An unrelated change elsewhere cannot confirm either action. Check late results without sending the input again. |
 | **ACT-16** | Repeated or alternating ineffective actions pause the request. Give a specific next step. An app can react late. If its result shows in a later picture, it counts. If the AI finishes and nothing shows for its last step yet, Opensky looks again for up to a second before it asks **Did that work?**. That sends no input and no picture. Where Opensky can count your own clicks and keys, a change after one of them doesn’t count, unless it’s the typed text or the scroll itself. A control that didn’t confirm its state, a workflow and a lesson keep their stricter check. **Look again** can inspect the result of a model request but cannot replay input. A local workflow or number stays local. |
 | **ACT-17** | One window only checks the same window before and after capture and before input. Only native button presses, plain text, navigation keys, waits and marks are eligible. Keep live sharing, global shortcuts, pointer fallback, recording and copying out of this mode. |
@@ -911,7 +915,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | **More → Screen to share until you quit** | Which display Opensky sees, marks and records on Mac, Windows or X11 with multiple displays | The screen I’m using |
 | **More → One window only** | Limit typed requests to one window on Mac, Windows or X11. Open the bar with the shortcut from that window and type `use this window` | Off |
 | **More → Slower mouse** | Moves slowly, so you can follow along | Off |
-| **More → Share button names** | Helps your AI find things. Names can include private text | Off |
+| **More → Share button names** | Helps your AI find things. Names can include private text | On with Google, otherwise off |
 | **More → Pause when I move the mouse** | How much movement counts, during a click and before it. Linux only | Easily |
 | **More → Set up again** | Opens setup | |
 

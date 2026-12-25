@@ -58,6 +58,8 @@ const korean = {
     "중지할 때까지 음성과 활성 창이 있는 화면이 {service}에 전송됩니다. 요금이 부과될 수 있습니다.",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "중지할 때까지 음성과 화면이 {service}(으)로 전송됩니다. 요금이 발생할 수 있습니다.",
+  "Slower. The free plan stops after a few requests a day.":
+    "더 느립니다. 무료 요금제는 하루에 몇 번만 요청할 수 있습니다.",
   "Free. Google may use your screen and text to improve its products.":
     "무료입니다. Google이 화면과 텍스트를 제품 개선에 사용할 수 있습니다.",
   "Free to try. NVIDIA may record your screen and text to improve its products.":
@@ -843,6 +845,8 @@ const korean = {
     "Gemini Live 서버 인증서를 확인할 수 없습니다. 기기의 날짜와 시간을 확인하거나 네트워크 관리자에게 문의하세요.",
   "Gemini Live connection failed. Try again.":
     "Gemini Live 연결에 실패했습니다. 다시 시도하세요.",
+  "{provider} is too busy right now. Wait a minute, then try again.":
+    "지금 {provider} 사용량이 너무 많습니다. 1분 뒤에 다시 시도하세요.",
   "{provider} timed out. Try again.":
     "{provider} 응답 시간이 초과되었습니다. 다시 시도하세요.",
   "The response from {provider} ended early. Check your connection.":
@@ -942,6 +946,8 @@ const simplifiedChinese = {
     "在你停止前，语音和活动窗口所在的屏幕会发送给 {service}。这可能会产生费用。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "在你停止之前，声音和屏幕会持续发送给 {service}。可能会产生费用。",
+  "Slower. The free plan stops after a few requests a day.":
+    "速度较慢。免费方案每天只能请求几次。",
   "Free. Google may use your screen and text to improve its products.":
     "免费。Google 可能会用你的屏幕画面和文字改进其产品。",
   "Free to try. NVIDIA may record your screen and text to improve its products.":
@@ -1684,6 +1690,8 @@ const simplifiedChinese = {
     "无法验证 Gemini Live 服务器证书。请检查设备的日期和时间，或联系网络管理员。",
   "Gemini Live connection failed. Try again.":
     "连接 Gemini Live 失败。请重试。",
+  "{provider} is too busy right now. Wait a minute, then try again.":
+    "{provider} 现在太忙了。请等一分钟再试。",
   "{provider} timed out. Try again.": "{provider} 响应超时。请重试。",
   "The response from {provider} ended early. Check your connection.":
     "{provider} 的回复中断了。请检查网络连接。",
@@ -1825,6 +1833,8 @@ const traditionalChinese = {
     "在你停止前，語音和使用中視窗所在的螢幕會傳送給 {service}。這可能會產生費用。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
     "在你停止之前，聲音和螢幕會持續傳送給 {service}。可能會產生費用。",
+  "Slower. The free plan stops after a few requests a day.":
+    "速度較慢。免費方案每天只能請求幾次。",
   "Free. Google may use your screen and text to improve its products.":
     "免費。Google 可能會用你的螢幕畫面和文字改進其產品。",
   "Free to try. NVIDIA may record your screen and text to improve its products.":
@@ -2568,6 +2578,8 @@ const traditionalChinese = {
     "無法驗證 Gemini Live 伺服器憑證。請檢查裝置的日期和時間，或聯絡網路管理員。",
   "Gemini Live connection failed. Try again.":
     "連線至 Gemini Live 失敗。請重試。",
+  "{provider} is too busy right now. Wait a minute, then try again.":
+    "{provider} 現在太忙了。請等一分鐘再試。",
   "{provider} timed out. Try again.": "{provider} 回應逾時。請重試。",
   "The response from {provider} ended early. Check your connection.":
     "{provider} 的回覆中斷了。請檢查網路連線。",

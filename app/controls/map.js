@@ -1,10 +1,13 @@
 const { randomBytes } = require("node:crypto");
+const { spoken } = require("../commands");
 // The area around a click used for both visual comparison and deciding
 // when to finish a slow approach without hovering over the target first.
 const clickPatch = { width: 240, height: 108 };
 
 // The public representation never includes native IDs, window titles, input
 // values or process handles. Keep the original record for local hit testing.
+// As many as the helper on Windows reads in one look.
+const mostShared = 96;
 const roles = new Set([
   "button",
   "link",
@@ -131,7 +134,7 @@ function hints(items, refs = new Map(), { buttonsOnly = false } = {}) {
     const ref = prefix + (rows.length + 1);
     refs.set(ref, item);
     rows.push([role, name, x, y, ref]);
-    if (rows.length === 48) break;
+    if (rows.length === mostShared) break;
   }
   if (!rows.length) return "";
   return (
@@ -167,6 +170,22 @@ function pointTarget(text, language = "auto", limit = 96) {
     return;
   return { label: button + match[2], button };
 }
+// “Click Compose” names one control. Anything about a place, an order or a
+// second step needs the AI to look.
+function clickTarget(text) {
+  const label = /^(?:click|tap|select)(?: on)? (?:the )?(.{2,96})$/.exec(
+    spoken(text),
+  )?.[1];
+  if (
+    !label ||
+    /^(?:it|this|that|here|there|number\b.*|[+\-#]?\d+)$/.test(label) ||
+    /[,;]|\b(?:and|then|first|second|third|fourth|fifth|last|next|previous|other|left|right|top|bottom|above|below|beside|near|under|from|for|with|in|of|at)\b/.test(
+      label,
+    )
+  )
+    return;
+  return { label };
+}
 function findLabel(items, { label, button }) {
   const query = label.toLowerCase().trim();
   const shortName = button?.toLowerCase();
@@ -188,6 +207,7 @@ module.exports = {
   hints,
   hit,
   pointTarget,
+  clickTarget,
   findLabel,
   cleanName,
 };

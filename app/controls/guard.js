@@ -5,6 +5,7 @@ const {
   hit,
   center,
   pointTarget,
+  clickTarget,
   findLabel,
 } = require("./map");
 const { referenceStep, usesReference } = require("../commands");
@@ -380,6 +381,7 @@ class Guard {
     return snapshot.then((s) => {
       const items = bounds ? controlMap(s, bounds, named) : [];
       if (at) for (const item of items) item.target.at = at;
+      items.truncated = !s || !!s.truncated || s.controls?.length > 128;
       return items;
     });
   }
@@ -532,6 +534,25 @@ class Guard {
     signal.throwIfAborted();
     if (!frame || hit([item], item.x, item.y) !== item) stale();
     this.observation = { frame, map: [item] };
+  }
+  // The one control somebody named, ready for an ordinary click with the usual
+  // questions. Undefined if that isn't certain, and then nothing has happened.
+  async choose(text) {
+    const target = clickTarget(text);
+    if (!target || this.scope?.active) return;
+    const { signal } = this;
+    // A long page would take seconds. The AI is quicker then.
+    const items = await this.map();
+    if (signal.aborted || items.truncated) return;
+    const item = findLabel(items, target);
+    if (!item || hit(items, item.x, item.y) !== item) return;
+    try {
+      await this.select(item);
+    } catch (error) {
+      signal.throwIfAborted();
+      return;
+    }
+    return item;
   }
   async point(text, language) {
     const target = pointTarget(text, language);

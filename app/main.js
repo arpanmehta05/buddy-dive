@@ -95,6 +95,8 @@ const {
   slots,
   reviewLevel,
   askLess,
+  quicken,
+  sharesNames,
   listensOnOpen,
   destination,
 } = require("./providers");
@@ -158,7 +160,7 @@ const {
 } = require("./controls/front");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
-const { clickPatch, pointTarget } = require("./controls/map");
+const { clickPatch, pointTarget, clickTarget } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
 const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const { learningCommand, WorkflowLesson } = require("./workflow-learning");
@@ -730,6 +732,18 @@ const numbers = new Numbers({
     if (!busy) end("note", tr("Numbers hidden."));
   },
 });
+// “Click Compose” when exactly one control has that name. It needs no AI, and
+// asks like any other click.
+async function clickNamed(text) {
+  if (!clickTarget(text)) return false;
+  const token = epoch;
+  const item = await guard.choose(text);
+  if (token !== epoch) throw Error("Cancelled");
+  if (!item) return false;
+  visibility.park();
+  await act([{ action: "click", x: item.x, y: item.y }]);
+  return "clicked";
+}
 let numberedEpoch;
 async function navigate(command) {
   shortcuts.reset();
@@ -853,7 +867,7 @@ function settings() {
     preferences: config.preferences || "",
     slow: !!config.slow,
     reviewMode: reviewMode(),
-    shareControls: config.shareControls === true,
+    shareControls: sharesNames(config, provider()),
     // Only these desktops can name their buttons.
     controlNames: !driver.hypr && !driver.gnome,
     pointerMode: pointerMode(config.pointerMode),
@@ -1042,7 +1056,9 @@ handle("connect", async (choice) => {
         baseUrl: address ?? config.customBaseUrl,
         preferences: config.preferences || "",
         reviewMode: reviewMode(),
-        shareControls: same ? config.shareControls : false,
+        shareControls: same
+          ? sharesNames(config, connection)
+          : connection === "google",
       },
       safeStorage,
       providerEnv,
@@ -3188,9 +3204,9 @@ function connect() {
       if (!isWorkflow(text)) return undefined;
       return inPlace(() => runWorkflow(text, true));
     },
-    controlRefs: config.shareControls === true,
+    controlRefs: sharesNames(config, mode),
     observe: (frame, share = true) =>
-      guard.observe(frame, share && config.shareControls === true),
+      guard.observe(frame, share && sharesNames(config, mode)),
     bind: (frame) =>
       bindScreen(frame, {
         display: left.pictures.includes(frame) ? left.display : shared(),
@@ -3211,7 +3227,11 @@ function connect() {
       offerStop(token);
       return shot;
     },
-    point: (text) => inPlace(() => guard.point(text, config.language)),
+    point: (text) =>
+      inPlace(
+        async () =>
+          (await clickNamed(text)) || guard.point(text, config.language),
+      ),
     partial: (text) => ui("partial", text),
     numbers: (text) => {
       const command = numberCommand(text, numbers.active, config.language);
@@ -4026,6 +4046,11 @@ async function run(input, command) {
         arm();
         status(tr("Looking at your screen"));
       }
+      if (await clickNamed(input)) {
+        if (token === epoch) finish(tr("Done"));
+        return;
+      }
+      if (token !== epoch) return;
       if (await guard.point(input, config.language)) {
         if (token === epoch) finish(tr("Marked"));
         return;
@@ -4144,6 +4169,7 @@ else
     }
     packagedWhisper();
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));
+    config = quicken(config);
     // Voice works with every model here. Keep the choice of anyone who made one.
     if (whisper) config = { localVoice: true, ...config };
     onlyBarCaptures(session.defaultSession, () => bar?.webContents);

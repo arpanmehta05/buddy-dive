@@ -99,6 +99,8 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     availableKey: () => "chatgpt",
     readKey: () => "",
     modelSettings: () => ({}),
+    sharesNames: (config) => config.shareControls === true,
+    quicken: (config) => config,
     reviewLevel: () => "all",
     slots: {},
   });
@@ -1050,3 +1052,78 @@ for (const platform of ["darwin", "win32", "linux"]) {
     },
   );
 }
+
+test("“Click Save” presses the one control with that name without an AI, and still asks", async (t) => {
+  const asked = [],
+    prompts = [],
+    presses = [];
+  let voice,
+    count = 1,
+    allow = false;
+  class Client {
+    constructor(_, callbacks) {
+      voice = callbacks;
+      this.interrupt = callbacks.cancel;
+      this.done = callbacks.done;
+    }
+    async ask(text) {
+      asked.push(text);
+      this.done("ok");
+    }
+    close() {}
+  }
+  const driver = {
+    active: () => "editor",
+    monitorPixels: (bounds) => bounds,
+    cursorPixels: () => ({ x: 0, y: 0 }),
+    typing: () => false,
+    click: () => assert.fail("The control itself is pressed"),
+  };
+  const access = {
+    close() {},
+    async run(method, target) {
+      if (method === "snapshot")
+        return {
+          window: "editor",
+          controls: Array.from({ length: count }, (_, i) => ({
+            id: "save-" + i,
+            role: "button",
+            name: "Save",
+            x: 100 + 200 * i,
+            y: 50,
+            width: 60,
+            height: 30,
+          })),
+        };
+      if (method === "matches") return true;
+      if (method === "press") presses.push(target.control.id);
+      return true;
+    },
+  };
+  const submit = loadCommand(t, Client, driver, () => ({ x: 0, y: 0 }), {
+    access,
+    approve: async (proposal, _, { onEnd }) => {
+      prompts.push(proposal.item.name);
+      if (!allow) onEnd("cancel", "Click Save?");
+      return allow;
+    },
+  });
+  t.after(submit.stop);
+  await submit({}, "Click Save");
+  assert.deepEqual(prompts, ["Save"]);
+  assert.deepEqual(presses, []);
+  allow = true;
+  await submit({}, "Click Save");
+  assert.deepEqual(presses, ["save-0"]);
+  assert.deepEqual(asked, []);
+  // Two of them: nothing is pressed and the AI gets the request.
+  count = 2;
+  await submit({}, "Click Save");
+  assert.deepEqual(asked, ["Click Save"]);
+  assert.deepEqual(presses, ["save-0"]);
+  // The same by voice.
+  count = 1;
+  assert.equal(await voice.point("Click Save."), "clicked");
+  assert.deepEqual(presses, ["save-0", "save-0"]);
+  assert.equal(await voice.point("Click Cancel"), false);
+});

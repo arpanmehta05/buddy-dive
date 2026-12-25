@@ -32,7 +32,7 @@ test("every suggested model belongs to a connection the app can open", () => {
     assert.equal(defaults[first.connection], first.id);
   }
   assert.equal(ai.livePair("openai").live.connection, "api");
-  assert.equal(ai.livePair("gemini").quiet.id, "gemini-4-hydrogen");
+  assert.equal(ai.livePair("gemini").quiet.id, "gemini-3.5-flash-lite");
   assert.equal(ai.livePair("deepseek"), null);
 });
 

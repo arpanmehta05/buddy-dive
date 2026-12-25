@@ -358,21 +358,21 @@ test("tiny controls use the exact center and indistinguishable labels receive no
   assert.equal(events.find((e) => e.method === "press").target.control, second);
 });
 
-test("the 48-control sharing limit and overlap checks include controls outside the visible list", async () => {
-  const controls = Array.from({ length: 55 }, (_, i) => ({
+test("the 96-control sharing limit and overlap checks include controls outside the visible list", async () => {
+  const controls = Array.from({ length: 110 }, (_, i) => ({
     ...button,
     id: "native-" + i,
     name: "Control " + i,
-    width: 10,
-    x: 15 * i,
+    width: 6,
+    x: 9 * i,
   }));
   controls.push({ ...controls[0], id: "other" });
   const { hint } = await setup({ controls }).observe();
   const list = rows(hint);
-  assert.equal(list.length, 48);
+  assert.equal(list.length, 96);
   assert.equal(list[0][1], "Control 1");
-  assert.equal(new Set(list.map((row) => row[4])).size, 48);
-  assert.doesNotMatch(hint, /native-|private-window|Control 49/);
+  assert.equal(new Set(list.map((row) => row[4])).size, 96);
+  assert.doesNotMatch(hint, /native-|private-window|Control 97/);
 });
 
 test("an uncertain result blocks a retry even with a new ref for the same control", async () => {
@@ -441,4 +441,65 @@ test("the chat tool receives opaque refs and can use a fresh ref end to end", as
   assert.match(JSON.stringify(turns[0].tools), /click_control/);
   assert.doesNotMatch(JSON.stringify(turns), /private-control|private-window/);
   assert.equal(events.filter((e) => e.method === "press").length, 1);
+});
+
+test("a spoken or typed click picks the one control with that name, or nothing", async () => {
+  const save = { ...button, id: "save", name: "Save" };
+  const chosen = async (text, options) => {
+    const { guard, events } = setup({ controls: [button, save], ...options });
+    const item = await guard.choose(text);
+    // Choosing never clicks.
+    assert.ok(events.every(({ method }) => method === "matches"));
+    return item?.target.control.id;
+  };
+  const controls = [{ ...button, x: 600 }, save];
+  for (const text of ["Click Save.", "click on the save button", "tap save"])
+    assert.equal(await chosen(text, { controls }), "save", text);
+  for (const text of [
+    "click the second profile",
+    "click save and close it",
+    "click save, then print",
+    "click save on the left",
+    "click it",
+    "click 2",
+    "click Sav",
+    "what does save do",
+  ])
+    assert.equal(await chosen(text, { controls }), undefined, text);
+  // Two with the name, one below another, or one that has changed.
+  const twin = { ...save, id: "twin", x: 100 };
+  assert.equal(
+    await chosen("click save", { controls: [save, twin] }),
+    undefined,
+  );
+  assert.equal(await chosen("click save"), undefined);
+  assert.equal(
+    await chosen("click save", { controls, matches: () => false }),
+    undefined,
+  );
+  const many = Array.from({ length: 130 }, (_, i) => ({
+    ...button,
+    id: "n" + i,
+    name: "N" + i,
+  }));
+  assert.equal(
+    await chosen("click save", { controls: [save, ...many] }),
+    undefined,
+  );
+});
+
+test("a chosen control still asks before a costly click", async () => {
+  const { guard, events } = setup({
+    reviewMode: () => "matters",
+    approve: () => false,
+  });
+  const item = await guard.choose("click delete");
+  await assert.rejects(
+    guard.before({ action: "click", x: item.x, y: item.y }, noop),
+  );
+  assert.equal(
+    events.find((e) => e.method === "review").proposal.kind,
+    "delete",
+  );
+  assert.ok(!events.some((e) => e.method === "press"));
 });
